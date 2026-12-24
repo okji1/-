@@ -39,6 +39,7 @@ const csp = import.meta.env.PROD && (!thirdParty || sensitive)
     <meta name="description" content={description} />
     {hidden && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonical} />
+    {path === '/' && <meta name="naver-site-verification" content="4b7d131a78bbff551123c36fe695e48e2560af44" />}
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={siteName} />
     <meta property="og:locale" content="ko_KR" />
