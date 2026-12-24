@@ -205,6 +205,42 @@ test('용량 줄이기: 전후 크기를 보여 주고, 커지면 원본을 권�
   await expect(page.getByRole('button', { name: '이미지를 먼저 골라 주세요' })).toBeDisabled();
 });
 
+test('용량 줄이기: 목표를 넣으면 그 이하로 맞추고, 못 맞추거나 이미 작으면 알린다', async ({ page }) => {
+  await page.goto('./image/compress/');
+  const noisy = new PNG({ width: 900, height: 600 });
+  for (let i = 0; i < noisy.data.length; i++) noisy.data[i] = i % 4 === 3 ? 255 : (i * 7919 + (i >> 9) * 31) % 251;
+  await choose(page, PNG.sync.write(noisy));
+  await picked(page, '900×600');
+  await page.getByRole('radio', { name: '목표 용량 맞추기' }).check();
+  await expect(page.locator('[name="quality"]')).toHaveCount(0);
+  await act(page);
+  await expect(page.locator('.field-error')).toContainText('목표 용량');
+
+  await page.locator('[name="target"]').fill('40');
+  await act(page);
+  await expect(page.locator('.result-sub')).toHaveText('40KB 이하로 맞췄어요');
+  await expect(page.locator('.result dl')).toContainText('(원본 900×600)');
+  const small = await download(page, /^내려받기$/);
+  expect(small.bytes.subarray(0, 3).toString('hex')).toBe('ffd8ff');
+  expect(small.bytes.length).toBeLessThanOrEqual(40_000);
+  expect(small.bytes.length).toBeGreaterThan(28_000);
+
+  // 가로세로를 지키면 품질만으로 5KB가 될 수 없다.
+  await page.locator('[name="target"]').fill('5');
+  await expect(value(page)).toHaveText('—');
+  await page.getByRole('checkbox', { name: '필요하면 가로세로도 줄이기' }).uncheck();
+  await act(page);
+  await expect(page.locator('.result-sub')).toHaveText('5KB 이하로 맞추지 못했어요');
+  await expect(page.locator('.result dl')).not.toContainText('원본 900×600');
+  await expect(page.getByRole('link', { name: '그래도 내려받기' })).toBeVisible();
+
+  await page.locator('[name="target"]').fill('5');
+  await page.locator('[name="unit"]').selectOption('MB');
+  await act(page);
+  await expect(page.locator('.result-sub')).toHaveText('이미 5MB 이하예요');
+  await expect(page.locator('.result').getByRole('link', { name: /내려받기/ })).toHaveCount(0);
+});
+
 test('열 수 없는 파일은 이유를 알리고 다시 고를 수 있다', async ({ page }) => {
   await page.goto('./image/resize/');
   await choose(page, Buffer.from('GIF89a....'), 'a.gif', 'image/gif');

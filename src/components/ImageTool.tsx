@@ -13,11 +13,22 @@ export interface Made {
   suffix: string;
   rows?: [string, string][];
   note?: string;
+  /** 큰 숫자 아래에 용량 변화 대신 적을 말 (목표를 맞췄는지 등) */
+  lead?: string;
+  /** 기대에 못 미쳐 내려받기를 권하지 않는 결과 */
+  weak?: boolean;
+  /** 처리할 필요가 없어 원본을 그대로 쓰면 되는 경우 */
+  keep?: boolean;
 }
 
+const changed = (before: number, after: number) => {
+  const percent = Math.round((Math.abs(after - before) / before) * 100);
+  // 아무리 줄여도 100%가 될 수는 없다.
+  return after < before ? Math.min(99, percent) : percent;
+};
 /** 용량이 목적인 도구에서 전후 차이를 한 문장으로 말한다. */
 function sizeChange(before: number, after: number): string {
-  const percent = Math.round((Math.abs(after - before) / before) * 100);
+  const percent = changed(before, after);
   if (!percent) return '원본과 용량이 거의 같아요';
   return after < before ? `원본보다 ${percent}% 줄었어요` : `원본보다 ${percent}% 커졌어요`;
 }
@@ -47,13 +58,16 @@ export function ImageTool({ id, title, action, fields = [], initial = {}, defaul
     if (isFail(made)) return failure(made);
     const before = opened.file.size;
     const after = made.blob.size;
-    const change = Math.round((Math.abs(after - before) / before) * 100);
+    const change = changed(before, after);
     const name = `${opened.file.name.replace(/\.[^.]*$/, '') || 'image'}-${made.suffix}.${made.extension}`;
     const pixels = `${made.width}×${made.height}`;
-    const worse = !!bySize && after >= before;
+    if (made.keep)
+      return { status: 'ok', label: '원본 용량', value: formatBytes(before), sub: made.lead, copy: false, rows: [['크기', pixels]], note: made.note };
+    const worse = made.weak || (!!bySize && after >= before);
+    const resized = made.width !== opened.width || made.height !== opened.height;
     return {
       status: 'ok',
-      ...(bySize ? { label: '결과 용량', value: formatBytes(after), sub: sizeChange(before, after) } : { label: '결과 크기', value: pixels }),
+      ...(bySize ? { label: '결과 용량', value: formatBytes(after), sub: made.lead ?? sizeChange(before, after) } : { label: '결과 크기', value: pixels }),
       copy: false,
       visual: (
         <div className="image-result">
@@ -63,8 +77,9 @@ export function ImageTool({ id, title, action, fields = [], initial = {}, defaul
       ),
       rows: [
         ['원본 용량', formatBytes(before)],
+        ...(made.lead && after < before ? ([['줄어든 비율', `${change}%`]] as [string, string][]) : []),
         ...(bySize
-          ? ([['크기', pixels], ['저장 형식', made.extension === 'jpg' ? 'JPEG' : made.extension.toUpperCase()]] as [string, string][])
+          ? ([['크기', resized ? `${pixels} (원본 ${opened.width}×${opened.height})` : pixels], ['저장 형식', made.extension === 'jpg' ? 'JPEG' : made.extension.toUpperCase()]] as [string, string][])
           : ([['결과 용량', `${formatBytes(after)}${change ? ` (${change}% ${after > before ? '증가' : '감소'})` : ''}`]] as [string, string][])),
         ...(made.rows ?? []),
       ],

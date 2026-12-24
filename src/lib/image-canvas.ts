@@ -53,28 +53,51 @@ export interface Drawing {
   draw: (context: CanvasRenderingContext2D) => void;
 }
 
-/** 그려서 내보내고, 실제로 만들어진 파일 형식까지 확인한다. */
-export async function exportImage({ width, height, mime, quality, draw }: Drawing): Promise<{ blob: Blob; bytes: Uint8Array } | Fail> {
+/** 한 번 그려 두고 품질만 바꿔 가며 여러 번 내보낼 수 있다. 다 쓰면 close로 큰 캔버스의 메모리를 바로 돌려준다. */
+export function openCanvas({ width, height, mime, draw }: Omit<Drawing, 'quality'>): { encode: (quality?: number) => Promise<Blob | Fail>; close: () => void } | Fail {
   const canvas = document.createElement('canvas');
+  const close = () => {
+    canvas.width = canvas.height = 0;
+  };
   canvas.width = width;
   canvas.height = height;
+  const context = canvas.getContext('2d');
+  if (!context) {
+    close();
+    return fail('MEMORY', '기기 메모리가 부족해요. 더 작은 사진으로 시도해 주세요.');
+  }
+  if (mime === 'image/jpeg') {
+    context.fillStyle = '#fff';
+    context.fillRect(0, 0, width, height);
+  }
+  context.imageSmoothingQuality = 'high';
   try {
-    const context = canvas.getContext('2d');
-    if (!context) return fail('MEMORY', '기기 메모리가 부족해요. 더 작은 사진으로 시도해 주세요.');
-    if (mime === 'image/jpeg') {
-      context.fillStyle = '#fff';
-      context.fillRect(0, 0, width, height);
-    }
-    context.imageSmoothingQuality = 'high';
     draw(context);
-    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, mime, quality));
-    if (!blob) return fail('MEMORY', '이미지를 만들지 못했어요. 더 작은 사진으로 시도해 주세요.');
+  } catch (error) {
+    close();
+    throw error;
+  }
+  return {
+    close,
+    async encode(quality) {
+      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, mime, quality));
+      return blob ?? fail('MEMORY', '이미지를 만들지 못했어요. 더 작은 사진으로 시도해 주세요.');
+    },
+  };
+}
+
+/** 그려서 내보내고, 실제로 만들어진 파일 형식까지 확인한다. */
+export async function exportImage({ quality, ...drawing }: Drawing): Promise<{ blob: Blob; bytes: Uint8Array } | Fail> {
+  const canvas = openCanvas(drawing);
+  if (isFail(canvas)) return canvas;
+  try {
+    const blob = await canvas.encode(quality);
+    if (isFail(blob)) return blob;
     const bytes = new Uint8Array(await blob.arrayBuffer());
-    if (sniff(bytes) !== mime) return fail('UNSUPPORTED', '이 브라우저는 고른 형식으로 저장할 수 없어요. 다른 형식을 고르거나 다른 브라우저를 이용해 주세요.', 'format');
+    if (sniff(bytes) !== drawing.mime) return fail('UNSUPPORTED', '이 브라우저는 고른 형식으로 저장할 수 없어요. 다른 형식을 고르거나 다른 브라우저를 이용해 주세요.', 'format');
     return { blob, bytes };
   } finally {
-    // 큰 캔버스의 메모리를 바로 돌려준다.
-    canvas.width = canvas.height = 0;
+    canvas.close();
   }
 }
 
