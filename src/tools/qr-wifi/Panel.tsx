@@ -15,6 +15,7 @@ export default () => (
     id="qr-wifi"
     title="와이파이 정보"
     resultLabel="QR 코드"
+    noCopy
     fields={[
       { name: 'ssid', label: '와이파이 이름 (SSID)', type: 'text', hint: '대소문자와 공백까지 공유기 설정과 똑같이 적어요.' },
       { name: 'password', label: '암호 (WPA/WPA2)', type: 'password', hint: '이 기기 안에서만 쓰고 저장하지 않아요.' },

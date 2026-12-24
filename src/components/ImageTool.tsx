@@ -67,6 +67,7 @@ export function ImageTool({ id, title, action, fields = [], initial = {}, defaul
       initial={{ ...initial, file: '' }}
       fields={fields}
       manual={action}
+      noCopy
       compute={compute}
       before={({ values, set }) => (
         <Picker

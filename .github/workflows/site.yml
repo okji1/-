@@ -1,0 +1,102 @@
+name: 검사와 배포
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: npm run build
+
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [chrome, android, iphone]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.project == 'iphone' && 'webkit' || 'chromium' }}
+      - run: npm run build
+        env: { PUBLIC_INDEXABLE: 'true' }
+      - run: npm run test:e2e -- --project=${{ matrix.project }}
+        env: { PUBLIC_INDEXABLE: 'true' }
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: report-${{ matrix.project }}
+          path: playwright-report/
+
+  # 저장소 설정에서 Pages(Source: GitHub Actions)를 켜면 다음 실행부터 배포한다.
+  build-pages:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: [check, browser]
+    runs-on: ubuntu-latest
+    permissions: { contents: read, pages: read }
+    outputs:
+      ready: ${{ steps.pages.outputs.ready }}
+    steps:
+      - id: pages
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/pages" >/dev/null 2>&1; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::GitHub Pages가 꺼져 있어 배포를 건너뜁니다. Settings > Pages에서 Source를 GitHub Actions로 바꾼 뒤 다시 실행하세요."
+          fi
+      - if: steps.pages.outputs.ready == 'true'
+        uses: actions/checkout@v7
+      - if: steps.pages.outputs.ready == 'true'
+        uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - if: steps.pages.outputs.ready == 'true'
+        run: npm ci && npm run build
+        env:
+          SITE_URL: ${{ vars.SITE_URL || 'https://okji1.github.io' }}
+          BASE_PATH: ${{ vars.BASE_PATH || '/-/' }}
+          PUBLIC_INDEXABLE: ${{ vars.PUBLIC_INDEXABLE || 'false' }}
+          PUBLIC_OPERATOR_NAME: ${{ vars.PUBLIC_OPERATOR_NAME }}
+          PUBLIC_CONTACT_EMAIL: ${{ vars.PUBLIC_CONTACT_EMAIL }}
+          PUBLIC_ADS_ENABLED: ${{ vars.PUBLIC_ADS_ENABLED || 'false' }}
+          PUBLIC_ADSENSE_CLIENT: ${{ vars.PUBLIC_ADSENSE_CLIENT }}
+          PUBLIC_ADSENSE_SLOT: ${{ vars.PUBLIC_ADSENSE_SLOT }}
+          PUBLIC_ADS_POSITION: ${{ vars.PUBLIC_ADS_POSITION || 'after-related' }}
+          ADS_TXT: ${{ vars.ADS_TXT }}
+          PUBLIC_ANALYTICS_ENDPOINT: ${{ vars.PUBLIC_ANALYTICS_ENDPOINT }}
+      - if: steps.pages.outputs.ready == 'true'
+        uses: actions/upload-pages-artifact@v5
+        with: { path: dist }
+
+  deploy:
+    needs: build-pages
+    if: needs.build-pages.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    permissions: { pages: write, id-token: write }
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

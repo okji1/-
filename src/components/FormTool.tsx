@@ -29,6 +29,7 @@ interface Props {
   compute: (values: Values) => Outcome | Promise<Outcome>;
   /** 누를 때만 실행하는 도구의 버튼 이름 */
   manual?: string;
+  noCopy?: boolean;
   resultActions?: (values: Values, ok: boolean) => ReactNode;
   /** 입력칸 위에 두는 화면 (파일 선택 등). 값을 함께 읽고 바꿀 수 있다. */
   before?: (form: { values: Values; set: (patch: Values) => void }) => ReactNode;
@@ -41,7 +42,7 @@ const failed: Outcome = { status: 'error', message: '이 브라우저에서 처�
 const tidy = (type: Field['type'], value: string) =>
   type === 'clock' ? tidyClock(value) : type === 'duration' ? tidyDuration(value) : type === 'hms' ? tidyHms(value) : value;
 
-export function FormTool({ id, title, resultLabel, fields, initial = {}, example, compute, manual, resultActions, before }: Props) {
+export function FormTool({ id, title, resultLabel, fields, initial = {}, example, compute, manual, noCopy, resultActions, before }: Props) {
   const empty = useMemo(() => ({ ...Object.fromEntries(fields.map((f) => [f.name, ''])), ...initial }) as Values, []);
   const [values, setValues] = useState<Values>(empty);
   const [touched, setTouched] = useState<Record<string, boolean>>({});
@@ -246,7 +247,7 @@ export function FormTool({ id, title, resultLabel, fields, initial = {}, example
             {manual && <button type="submit" className="btn primary wide" disabled={busy === values}>{manual}</button>}
           </fieldset>
         </form>
-        <Result id={id} label={resultLabel} outcome={outcome} showError={showError} actions={resultActions?.(values, outcome.status === 'ok')} />
+        <Result id={id} label={resultLabel} outcome={outcome} showError={showError} manual={manual} noCopy={noCopy} actions={resultActions?.(values, outcome.status === 'ok')} />
       </div>
       {outcome.status === 'ok' && outcome.below}
       {dialog}

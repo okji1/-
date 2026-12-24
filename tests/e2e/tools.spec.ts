@@ -70,7 +70,10 @@ for (const [id, texts] of Object.entries(examples)) {
     page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
     await open(page, id);
     await expect(value(page)).toHaveText('—');
-    await expect(page.getByRole('button', { name: '결과 복사' })).toBeDisabled();
+    // 내용이 비밀일 수 있는 QR은 복사 버튼을 두지 않는다.
+    const copy = page.getByRole('button', { name: '결과 복사' });
+    if (['qr-wifi', 'qr-memo'].includes(id)) await expect(copy).toHaveCount(0);
+    else await expect(copy).toBeDisabled();
     await page.getByRole('button', { name: '예시 불러오기' }).click();
     await expect(value(page)).not.toHaveText('—');
     for (const text of texts) await expect(result(page)).toContainText(text);

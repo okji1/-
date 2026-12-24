@@ -15,6 +15,7 @@ export default () => (
     id="qr-memo"
     title="담을 글"
     resultLabel="QR 코드"
+    noCopy
     fields={[{ name: 'text', label: '글', type: 'textarea', rows: 6, hint: '1,000바이트까지. 한글은 약 330자예요.' }]}
     example={{ text: '안녕' }}
     compute={compute}

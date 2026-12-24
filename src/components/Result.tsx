@@ -36,9 +36,13 @@ interface Props {
   /** 오류 칸을 이미 떠났거나 즉시 알려야 하는 오류인지 */
   showError?: boolean;
   actions?: ReactNode;
+  /** 버튼을 눌러야 실행하는 도구의 버튼 이름 */
+  manual?: string;
+  /** 복사할 글이 없는 도구 (파일로 내려받는 도구) */
+  noCopy?: boolean;
 }
 
-export function Result({ id, label, outcome, showError, actions }: Props) {
+export function Result({ id, label, outcome, showError, actions, manual: action, noCopy }: Props) {
   const box = useRef<HTMLElement>(null);
   const manual = useRef<HTMLTextAreaElement>(null);
   const [copied, setCopied] = useState<'no' | 'yes' | 'failed'>('no');
@@ -106,7 +110,7 @@ export function Result({ id, label, outcome, showError, actions }: Props) {
       <p className={value.length > 14 ? 'result-value long' : 'result-value'} data-testid="value">{value}</p>
       {!ok && (
         <p className={error ? 'result-hint error' : 'result-hint'}>
-          {error || (outcome.status === 'pending' ? '처리하고 있어요…' : '값을 넣으면 여기에 바로 나와요.')}
+          {error || (outcome.status === 'pending' ? '처리하고 있어요…' : action ? `‘${action}’ 버튼을 누르면 여기에 나와요.` : '값을 넣으면 여기에 바로 나와요.')}
         </p>
       )}
       {ok?.visual}
@@ -123,7 +127,7 @@ export function Result({ id, label, outcome, showError, actions }: Props) {
       {ok?.text !== undefined && <textarea className="output" readOnly rows={8} value={ok.text} aria-label="결과 내용" />}
       {ok?.note && <p className="result-hint">{ok.note}</p>}
       <div className="result-actions">
-        {!(ok && ok.copy === false) && (
+        {!noCopy && !(ok && ok.copy === false) && (
           <button type="button" className="btn primary wide" disabled={!copyText} onClick={copy}>
             결과 복사
           </button>
