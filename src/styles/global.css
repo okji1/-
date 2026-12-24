@@ -324,7 +324,7 @@ main > .guide + .related { margin-top: 40px; }
 }
 @media (max-width: 359px) {
   .week-row .worked > span { display: none; }
-  .guide th, .guide td { padding-inline: 4px; }
+  .guide th, .guide td { padding-inline: 4px; font-size: 14px; overflow-wrap: anywhere; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
 
