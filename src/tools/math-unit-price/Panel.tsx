@@ -32,6 +32,7 @@ export default () => (
   <FormTool
     id="math-unit-price"
     title="두 상품"
+    prompt="두 상품의 가격과 용량을 넣으면 어느 쪽이 싼지 바로 나와요."
     resultLabel="단위 가격이 싼 쪽"
     initial={{ unitA: 'g', unitB: 'g' }}
     fields={[...side('A', '3000', '500'), ...side('B', '5500', '1000')]}

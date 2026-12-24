@@ -26,6 +26,7 @@ export default () => (
   <FormTool
     id="pay-overtime"
     title="통상시급과 시간"
+    prompt="통상시급과 일한 시간을 넣으면 여기에 바로 나와요."
     resultLabel="더 받을 수당"
     fields={[
       { name: 'wage', label: '통상시급', type: 'won', placeholder: '12000', hint: '월급제라면 매달 고정으로 받는 통상임금을 209시간(주 40시간 기준)으로 나눠요.' },

@@ -106,7 +106,7 @@ export default function Panel() {
           </div>
         </fieldset>
       </form>
-      <Result id="time-dday" label="디데이" outcome={outcome} showError={showError} />
+      <Result id="time-dday" label="디데이" outcome={outcome} showError={showError} prompt="목표일을 고르면 남은 날이 바로 나와요." />
       {dialog}
     </div>
   );

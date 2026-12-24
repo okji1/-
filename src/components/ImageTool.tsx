@@ -15,6 +15,13 @@ export interface Made {
   note?: string;
 }
 
+/** 용량이 목적인 도구에서 전후 차이를 한 문장으로 말한다. */
+function sizeChange(before: number, after: number): string {
+  const percent = Math.round((Math.abs(after - before) / before) * 100);
+  if (!percent) return '원본과 용량이 거의 같아요';
+  return after < before ? `원본보다 ${percent}% 줄었어요` : `원본보다 ${percent}% 커졌어요`;
+}
+
 interface Props {
   id: string;
   title: string;
@@ -23,12 +30,15 @@ interface Props {
   initial?: Values;
   /** 파일을 연 뒤 채울 기본값 */
   defaults?: (source: Source) => Values;
+  /** 픽셀 크기 대신 용량을 큰 숫자로 보여 준다. */
+  bySize?: boolean;
   make: (source: Source, values: Values) => Promise<Made | Fail>;
   overlay?: (form: { values: Values; set: (patch: Values) => void; source: Source }) => ReactNode;
 }
 
-export function ImageTool({ id, title, action, fields = [], initial = {}, defaults, make, overlay }: Props) {
+export function ImageTool({ id, title, action, fields = [], initial = {}, defaults, bySize, make, overlay }: Props) {
   const source = useRef<Source | null>(null);
+  const [opening, setOpening] = useState(false);
 
   async function compute(values: Values): Promise<Outcome> {
     const opened = source.current;
@@ -39,20 +49,23 @@ export function ImageTool({ id, title, action, fields = [], initial = {}, defaul
     const after = made.blob.size;
     const change = Math.round((Math.abs(after - before) / before) * 100);
     const name = `${opened.file.name.replace(/\.[^.]*$/, '') || 'image'}-${made.suffix}.${made.extension}`;
+    const pixels = `${made.width}×${made.height}`;
+    const worse = !!bySize && after >= before;
     return {
       status: 'ok',
-      label: '결과 크기',
-      value: `${made.width}×${made.height}`,
+      ...(bySize ? { label: '결과 용량', value: formatBytes(after), sub: sizeChange(before, after) } : { label: '결과 크기', value: pixels }),
       copy: false,
       visual: (
         <div className="image-result">
           <BlobImage blob={made.blob} alt="처리한 이미지 미리보기" className="preview" />
-          <BlobDownload blob={made.blob} name={name}>내려받기</BlobDownload>
+          <BlobDownload blob={made.blob} name={name} plain={worse}>{worse ? '그래도 내려받기' : '내려받기'}</BlobDownload>
         </div>
       ),
       rows: [
         ['원본 용량', formatBytes(before)],
-        ['결과 용량', `${formatBytes(after)}${change ? ` (${change}% ${after > before ? '증가' : '감소'})` : ''}`],
+        ...(bySize
+          ? ([['크기', pixels], ['저장 형식', made.extension === 'jpg' ? 'JPEG' : made.extension.toUpperCase()]] as [string, string][])
+          : ([['결과 용량', `${formatBytes(after)}${change ? ` (${change}% ${after > before ? '증가' : '감소'})` : ''}`]] as [string, string][])),
         ...(made.rows ?? []),
       ],
       note: made.note,
@@ -68,11 +81,14 @@ export function ImageTool({ id, title, action, fields = [], initial = {}, defaul
       fields={fields}
       manual={action}
       noCopy
+      prompt={`이미지를 고르고 ‘${action}’ 버튼을 누르면 여기에 나와요.`}
+      blocked={(values) => (opening ? '이미지를 여는 중이에요…' : values.file ? '' : '이미지를 먼저 골라 주세요')}
       compute={compute}
       before={({ values, set }) => (
         <Picker
           source={source}
           chosen={values.file!}
+          onOpening={setOpening}
           onOpen={(token) => set({ ...(source.current && defaults ? defaults(source.current) : {}), file: token })}
           overlay={values.file && source.current && overlay ? overlay({ values, set, source: source.current }) : null}
         />
@@ -81,12 +97,15 @@ export function ImageTool({ id, title, action, fields = [], initial = {}, defaul
   );
 }
 
-function Picker({ source, chosen, onOpen, overlay }: { source: RefObject<Source | null>; chosen: string; onOpen: (token: string) => void; overlay: ReactNode }) {
+function Picker({ source, chosen, onOpening, onOpen, overlay }: { source: RefObject<Source | null>; chosen: string; onOpening: (opening: boolean) => void; onOpen: (token: string) => void; overlay: ReactNode }) {
   const [state, setState] = useState<'idle' | 'loading' | { error: string }>('idle');
   const [over, setOver] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const turn = useRef(0);
   const live = useRef(true);
+
+  const loading = state === 'loading';
+  useEffect(() => onOpening(loading), [loading]);
 
   const drop = () => {
     release(source.current);
@@ -151,12 +170,12 @@ function Picker({ source, chosen, onOpen, overlay }: { source: RefObject<Source 
             e.target.value = '';
           }}
         />
-        <strong>{state === 'loading' ? '여는 중이에요…' : opened ? '다른 이미지 고르기' : '이미지 고르기'}</strong>
+        <strong>{loading ? '여는 중이에요…' : opened ? '다른 이미지 고르기' : '이미지 고르기'}</strong>
         <span id="file-hint">JPEG, PNG, WebP · 15MB, 1,600만 화소까지. 서버로 보내지 않아요.</span>
       </label>
       {error && <FieldError id="file-error">{error}</FieldError>}
       {opened && (
-        <div className="source">
+        <div className={loading ? 'source stale' : 'source'}>
           {overlay ?? <BlobImage blob={opened.file} alt="고른 원본 이미지" className="preview" />}
           <p className="hint">{opened.file.name} · {opened.width}×{opened.height} · {formatBytes(opened.file.size)}</p>
         </div>

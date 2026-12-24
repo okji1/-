@@ -14,6 +14,7 @@ export default () => (
   <FormTool
     id="text-unique"
     title="목록"
+    prompt="내용을 한 줄에 하나씩 넣으면 여기에 바로 나와요."
     resultLabel="제거한 줄"
     fields={[{ name: 'text', label: '한 줄에 하나씩', type: 'textarea', rows: 10, hint: '글자, 대소문자, 공백까지 똑같은 줄만 중복으로 봐요.' }]}
     example={{ text: 'a\nb\na' }}

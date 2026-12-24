@@ -58,7 +58,7 @@ test('없는 경로는 404와 안내를 준다', async ({ page }) => {
   await expect(page.getByRole('dialog').getByRole('combobox')).toBeFocused();
 });
 
-const sizes = [{ width: 360, height: 800 }, { width: 390, height: 844 }, { width: 768, height: 1024 }, { width: 1440, height: 900 }];
+const sizes = [{ width: 320, height: 640 }, { width: 360, height: 800 }, { width: 390, height: 844 }, { width: 768, height: 1024 }, { width: 1440, height: 900 }];
 const parts = 4;
 for (let part = 0; part < parts; part++) {
   test(`네 가지 화면 폭에서 가로 넘침이 없다 (${part + 1}/${parts})`, async ({ page }, info) => {

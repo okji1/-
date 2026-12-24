@@ -157,7 +157,7 @@ export default function Panel() {
           )}
         </fieldset>
       </form>
-      <Result id="time-sum" label="시간 합계" outcome={outcome} showError={showError} />
+      <Result id="time-sum" label="시간 합계" outcome={outcome} showError={showError} prompt="시간을 한 줄에 하나씩 넣으면 바로 더해 드려요." />
       {dialog}
     </div>
   );

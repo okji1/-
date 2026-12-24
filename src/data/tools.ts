@@ -45,5 +45,5 @@ export function relatedTo(tool: Tool): Tool[] {
   return [...listed, ...fill].slice(0, 2);
 }
 
-export const searchItems = tools.map(({ id, name, path, aliases }) => ({ id, name, path, aliases }));
+export const searchItems = tools.map(({ id, name, path, aliases, category }) => ({ id, name, path, aliases, group: categories.find((c) => c.id === category)!.name }));
 export const renderDoc = (tool: Tool) => render(tool.doc);

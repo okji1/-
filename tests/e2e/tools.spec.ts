@@ -75,12 +75,15 @@ for (const [id, texts] of Object.entries(examples)) {
     page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
     await open(page, id);
     await expect(value(page)).toHaveText('—');
-    // 내용이 비밀일 수 있는 QR은 복사 버튼을 두지 않는다.
+    // 쓸 수 없는 버튼은 보이지 않고, 무엇을 넣을지 한 줄로 알려 준다.
     const copy = page.getByRole('button', { name: '결과 복사' });
-    if (['qr-wifi', 'qr-memo'].includes(id)) await expect(copy).toHaveCount(0);
-    else await expect(copy).toBeDisabled();
+    await expect(copy).toHaveCount(0);
+    await expect(value(page)).toBeHidden();
+    await expect(page.locator('.result-hint')).toContainText(/나와요|드려요|눌러/);
     await page.getByRole('button', { name: '예시 불러오기' }).click();
     await expect(value(page)).not.toHaveText('—');
+    // 내용이 비밀일 수 있는 QR은 복사 버튼을 두지 않는다.
+    await expect(copy).toHaveCount(['qr-wifi', 'qr-memo'].includes(id) ? 0 : 1);
     for (const text of texts) await expect(result(page)).toContainText(text);
     if (id in outputs) await expect(page.getByLabel('결과 내용')).toHaveValue(outputs[id]!);
     await page.getByRole('button', { name: '초기화' }).click();
@@ -117,7 +120,7 @@ test('미입력 오류는 칸을 떠난 뒤에 보이고, 설명으로 연결된
   await expect(page.locator(`[id="${described}"]`)).toContainText('할인율');
   await rate.fill('150');
   await expect(page.locator('.field-error')).toContainText('0부터 100까지');
-  await expect(page.getByRole('button', { name: '결과 복사' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: '결과 복사' })).toHaveCount(0);
 });
 
 test('디데이는 서울 자정이 지나면 바뀐다', async ({ page }) => {

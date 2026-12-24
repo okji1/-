@@ -32,7 +32,7 @@ test('검색 → 주간표 → 평일 복사 → 야간 변경 → 휴게 오류
 
   await field(page, 'fri-rest').fill('481');
   await expect(value(page)).toHaveText('—');
-  await expect(page.getByRole('button', { name: '결과 복사' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: '결과 복사' })).toHaveCount(0);
   await expect(field(page, 'fri-rest')).toHaveAttribute('aria-describedby', 'fri-error');
   await field(page, 'fri-rest').fill('30');
   await expect(page.getByTestId('live')).toHaveText('주간 합계 39시간 30분');
@@ -59,7 +59,7 @@ test('시간 차이 → 다음 날 안내 → 주간표 전달 → 요일 변경
   await field(page, 'start').fill('22:00');
   await field(page, 'end').fill('06:00');
   await expect(page.getByText('종료가 시작보다 빨라요').first()).toBeVisible();
-  await expect(page.getByRole('button', { name: '주간표에 넣기' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: '주간표에 넣기' })).toHaveCount(0);
   await page.getByRole('button', { name: '다음 날로 계산' }).click();
   await expect(value(page)).toHaveText('8시간 0분');
   await expect(page.locator('.result dl')).toContainText('480분');

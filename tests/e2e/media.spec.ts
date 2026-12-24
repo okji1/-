@@ -184,12 +184,25 @@ test('용량 줄이기: 전후 크기를 보여 주고, 커지면 원본을 권�
   await choose(page, PNG.sync.write(noisy));
   await page.locator('[name="quality"]').fill('30');
   await act(page);
-  await expect(page.locator('.result dl')).toContainText('감소');
+  await expect(value(page)).toHaveText(/^[\d.]+KB$/);
+  await expect(page.locator('.result-sub')).toHaveText(/^원본보다 \d+% 줄었어요$/);
+  await expect(page.locator('.result dl')).toContainText('300×300');
+  await expect(page.locator('.result dl')).toContainText('JPEG');
+  const small = await download(page, /내려받기/);
+  expect(small.file).toBe('사진-small.jpg');
+  expect(small.bytes.subarray(0, 3).toString('hex')).toBe('ffd8ff');
   await choose(page, sample(8, 8));
   await picked(page, '8×8');
   await expect(value(page)).toHaveText('—');
   await act(page);
   await expect(page.locator('.result')).toContainText('원본이 이미 더 작아요');
+  await expect(page.locator('.result-sub')).toHaveText(/커졌어요$/);
+  await expect(page.getByRole('link', { name: '그래도 내려받기' })).toBeVisible();
+  // 읽지 못하는 파일을 고르면 이전 결과를 지우고, 실행 버튼이 다음 할 일을 말한다.
+  await choose(page, Buffer.from('GIF89a....'), 'a.gif', 'image/gif');
+  await expect(page.locator('#file-error')).toBeVisible();
+  await expect(value(page)).toHaveText('—');
+  await expect(page.getByRole('button', { name: '이미지를 먼저 골라 주세요' })).toBeDisabled();
 });
 
 test('열 수 없는 파일은 이유를 알리고 다시 고를 수 있다', async ({ page }) => {

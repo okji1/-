@@ -7,6 +7,8 @@ tools: [pay-annual-leave, time-weekdays, time-date-offset]
 ---
 연차는 한꺼번에 주어지는 것이 아니라 일한 기간에 따라 하나씩 생깁니다. 입사일을 기준으로 보면 규칙은 세 가지뿐이에요.
 
+<p class="cta"><a class="btn primary" href="../../pay/annual-leave/">내 연차 계산하기</a></p>
+
 ## 입사부터 순서대로
 
 2026년 3월 2일에 입사해 결근 없이 일했다고 해 볼게요.

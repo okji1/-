@@ -14,6 +14,7 @@ export default () => (
   <FormTool
     id="text-sort"
     title="정렬할 목록"
+    prompt="내용을 한 줄에 하나씩 넣으면 여기에 바로 나와요."
     resultLabel="정렬한 줄"
     initial={{ order: 'asc' }}
     fields={[

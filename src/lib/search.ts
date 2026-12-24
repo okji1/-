@@ -3,6 +3,8 @@ export interface SearchItem {
   name: string;
   path: string;
   aliases: readonly string[];
+  /** 결과 옆에 보여 줄 분류 이름. 검색 대상은 아니다. */
+  group?: string;
 }
 
 export const normalize = (text: string) => text.normalize('NFKC').toLowerCase().replace(/[\s-]+/g, '');

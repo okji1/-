@@ -7,6 +7,8 @@ tools: [pay-severance, pay-annual-leave]
 ---
 퇴직금은 1년 일할 때마다 30일분 이상의 평균임금입니다. 그래서 얼마나 오래 일했는지와 마지막 3개월에 얼마를 받았는지, 두 가지가 금액을 정해요.
 
+<p class="cta"><a class="btn primary" href="../../pay/severance/">퇴직금 계산하기</a></p>
+
 ## 받을 수 있는지 먼저 확인
 
 - 계속 일한 기간이 1년 이상이어야 합니다.

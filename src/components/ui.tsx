@@ -70,7 +70,7 @@ export function BlobImage({ blob, alt, className }: { blob: Blob; alt: string; c
   return src ? <img className={className} src={src} alt={alt} /> : <div className={className} />;
 }
 
-export function BlobDownload({ blob, name, children }: { blob: Blob; name: string; children: ReactNode }) {
+export function BlobDownload({ blob, name, plain, children }: { blob: Blob; name: string; plain?: boolean; children: ReactNode }) {
   const [href, setHref] = useState<string>();
   useEffect(() => {
     const next = URL.createObjectURL(blob);
@@ -78,7 +78,7 @@ export function BlobDownload({ blob, name, children }: { blob: Blob; name: strin
     return () => URL.revokeObjectURL(next);
   }, [blob]);
   return (
-    <a className="btn primary" href={href} download={name}>
+    <a className={plain ? 'btn' : 'btn primary'} href={href} download={name}>
       {children}
     </a>
   );

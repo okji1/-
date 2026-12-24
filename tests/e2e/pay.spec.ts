@@ -7,7 +7,7 @@ const value = (page: import('@playwright/test').Page) => page.getByTestId('value
 test('주간 근무표의 합계를 주휴수당 계산기로 넘긴다', async ({ page }) => {
   await page.goto('./time/weekly/');
   const next = page.getByRole('button', { name: '주휴수당 계산하기' });
-  await expect(next).toBeDisabled();
+  await expect(next).toHaveCount(0);
   await page.getByRole('button', { name: '예시 불러오기' }).click();
   await expect(value(page)).toContainText('39시간 30분');
   await next.click();
@@ -40,6 +40,8 @@ test('실수령액: 연도를 바꾸면 다시 계산하고 모순된 가족 수
   await page.getByRole('radio', { name: '2027년' }).check();
   await expect(value(page)).toHaveText('2,657,670원');
   await expect(page.locator('.result')).toContainText('확정되기 전');
+  await expect(page.locator('[name="children"]')).toBeHidden();
+  await page.locator('.more summary').click();
   await page.locator('[name="children"]').fill('1');
   await expect(page.locator('.field-error')).toContainText('본인과 자녀');
   await expect(value(page)).toHaveText('—');

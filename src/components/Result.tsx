@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { track } from '../lib/analytics';
 import type { Fail } from '../lib/fail';
 
@@ -10,12 +10,14 @@ export type Outcome<P = Record<string, string>> =
       status: 'ok';
       label: string;
       value: string;
+      /** 큰 숫자 바로 아래에 붙는 한 줄 (줄어든 비율 등) */
+      sub?: string;
       rows?: [label: string, value: string][];
       /** 여러 줄로 된 결과 본문. */
       text?: string;
       /** 복사할 글. 없으면 본문 또는 값을 복사한다. false면 복사 버튼을 두지 않는다. */
       copy?: string | false;
-      note?: string;
+      note?: ReactNode;
       visual?: ReactNode;
       below?: ReactNode;
     };
@@ -35,24 +37,28 @@ interface Props {
   outcome: Outcome<never> | Outcome;
   /** 오류 칸을 이미 떠났거나 즉시 알려야 하는 오류인지 */
   showError?: boolean;
+  /** 결과가 나온 뒤에만 보이는 다음 행동 */
   actions?: ReactNode;
-  /** 버튼을 눌러야 실행하는 도구의 버튼 이름 */
-  manual?: string;
+  /** 빈 상태에서 무엇을 하면 결과가 나오는지 알려 주는 한 줄 */
+  prompt?: string;
   /** 복사할 글이 없는 도구 (파일로 내려받는 도구) */
   noCopy?: boolean;
 }
 
-export function Result({ id, label, outcome, showError, actions, manual: action, noCopy }: Props) {
+export function Result({ id, label, outcome, showError, actions, prompt = '값을 넣으면 여기에 바로 나와요.', noCopy }: Props) {
   const box = useRef<HTMLElement>(null);
   const manual = useRef<HTMLTextAreaElement>(null);
   const [copied, setCopied] = useState<'no' | 'yes' | 'failed'>('no');
   const [announcement, setAnnouncement] = useState('');
   const [floating, setFloating] = useState(false);
+  const [jumped, setJumped] = useState(false);
+  const lastInput = useRef<HTMLElement | null>(null);
+  const height = useRef(0);
 
   const ok = outcome.status === 'ok' ? outcome : null;
   const error = outcome.status === 'error' && showError ? outcome.message : '';
   const value = ok ? ok.value : '—';
-  const spoken = ok ? `${ok.label} ${ok.value}` : error;
+  const spoken = ok ? [ok.label, ok.value, ok.sub].filter(Boolean).join(' ') : error;
   const copyText = ok ? (ok.copy === false ? '' : (ok.copy ?? ok.text ?? ok.value)) : '';
 
   useEffect(() => {
@@ -66,14 +72,46 @@ export function Result({ id, label, outcome, showError, actions, manual: action,
     manual.current?.select();
   }, [copied]);
 
+  // 다시 계산하는 짧은 동안 카드가 접혔다 펴지지 않게 직전 높이를 지킨다.
+  useLayoutEffect(() => {
+    if (outcome.status === 'ok') height.current = box.current?.offsetHeight ?? 0;
+  }, [outcome]);
+  // 결과를 본 뒤 고치던 칸으로 돌아갈 수 있게 기억한다.
+  useEffect(() => {
+    const area = box.current?.closest('.workbench');
+    const remember = (e: Event) => {
+      const target = e.target as HTMLElement;
+      if (target.matches('form :is(input, textarea, select)')) lastInput.current = target;
+    };
+    area?.addEventListener('focusin', remember);
+    return () => area?.removeEventListener('focusin', remember);
+  }, []);
+  function backToInput() {
+    setJumped(false);
+    const form = box.current?.closest('.workbench')?.querySelector<HTMLElement>('form');
+    const target = lastInput.current?.isConnected ? lastInput.current : form;
+    if (!target) return;
+    if (target === form) form.tabIndex = -1;
+    target.scrollIntoView({ block: target === form ? 'start' : 'center' });
+    target.focus({ preventScroll: true });
+  }
+
   // 결과가 화면 밖이면 하단에 요약을 띄우고, 가상 키보드가 열리면 숨긴다.
   useEffect(() => {
     const target = box.current;
     if (!target) return;
     let outside = false;
     const view = window.visualViewport;
+    // 키보드가 화면 자체를 줄이는 브라우저도 있어, 같은 폭에서 본 가장 큰 높이와 견준다.
+    let width = window.innerWidth;
+    let full = window.innerHeight;
     const update = () => {
-      const keyboard = view ? window.innerHeight - view.height * view.scale > 140 : false;
+      if (window.innerWidth !== width) {
+        width = window.innerWidth;
+        full = 0;
+      }
+      full = Math.max(full, window.innerHeight);
+      const keyboard = view ? full - view.height * view.scale > 140 : false;
       setFloating(outside && !keyboard);
     };
     const observer = new IntersectionObserver(([entry]) => {
@@ -105,12 +143,20 @@ export function Result({ id, label, outcome, showError, actions, manual: action,
   }
 
   return (
-    <section className="panel result" ref={box} tabIndex={-1} aria-label="계산 결과" data-status={outcome.status}>
+    <section
+      className="panel result"
+      ref={box}
+      tabIndex={-1}
+      aria-label="계산 결과"
+      data-status={outcome.status}
+      style={outcome.status === 'pending' && height.current ? { minHeight: height.current } : undefined}
+    >
       <h2 className="result-label">{ok?.label ?? label}</h2>
-      <p className={value.length > 14 ? 'result-value long' : 'result-value'} data-testid="value">{value}</p>
+      <p className={value.length > 14 ? 'result-value long' : 'result-value'} data-testid="value" hidden={!ok}>{value}</p>
+      {ok?.sub && <p className="result-sub">{ok.sub}</p>}
       {!ok && (
         <p className={error ? 'result-hint error' : 'result-hint'}>
-          {error || (outcome.status === 'pending' ? '처리하고 있어요…' : action ? `‘${action}’ 버튼을 누르면 여기에 나와요.` : '값을 넣으면 여기에 바로 나와요.')}
+          {error || (outcome.status === 'pending' ? '처리하고 있어요…' : prompt)}
         </p>
       )}
       {ok?.visual}
@@ -126,14 +172,17 @@ export function Result({ id, label, outcome, showError, actions, manual: action,
       )}
       {ok?.text !== undefined && <textarea className="output" readOnly rows={8} value={ok.text} aria-label="결과 내용" />}
       {ok?.note && <p className="result-hint">{ok.note}</p>}
-      <div className="result-actions">
-        {!noCopy && !(ok && ok.copy === false) && (
-          <button type="button" className="btn primary wide" disabled={!copyText} onClick={copy}>
-            결과 복사
-          </button>
-        )}
-        {actions}
-      </div>
+      {ok && (
+        <div className="result-actions">
+          {!noCopy && ok.copy !== false && (
+            <button type="button" className="btn primary wide" disabled={!copyText} onClick={copy}>
+              결과 복사
+            </button>
+          )}
+          {actions}
+          {jumped && <button type="button" className="link" onClick={backToInput}>입력 고치기</button>}
+        </div>
+      )}
       <p className="copy-status" role="status">{copied === 'yes' ? '복사했어요' : ''}</p>
       {copied === 'failed' && (
         <label className="manual-copy">
@@ -151,6 +200,7 @@ export function Result({ id, label, outcome, showError, actions, manual: action,
             onClick={() => {
               box.current?.scrollIntoView({ block: 'center' });
               box.current?.focus({ preventScroll: true });
+              setJumped(true);
             }}
           >
             결과 보기

@@ -60,11 +60,10 @@ export default function Panel() {
       ]}
       example={{ start: '22:00', end: '06:00', nextDay: '1' }}
       compute={compute}
-      resultActions={(v, ok) => (
+      resultActions={(v) => (
         <button
           type="button"
           className="btn wide handoff"
-          disabled={!ok}
           onClick={() => {
             giveShift(input(v));
             void navigate(url('/time/weekly/'));

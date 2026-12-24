@@ -7,6 +7,8 @@ tools: [pay-weekly-allowance, time-weekly, pay-overtime]
 ---
 일주일 동안 약속한 날에 모두 일하면 하루를 유급으로 쉽니다. 그 하루치 임금이 주휴수당이에요. 정규직뿐 아니라 아르바이트에도 똑같이 적용됩니다.
 
+<p class="cta"><a class="btn primary" href="../../pay/weekly-allowance/">주휴수당 계산하기</a></p>
+
 ## 확인할 조건은 세 가지
 
 1. 계약으로 정한 근무시간이 **한 주 15시간 이상**이다.

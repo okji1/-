@@ -7,6 +7,8 @@ tools: [pay-net-salary, pay-weekly-allowance]
 ---
 연봉 3,600만 원이면 한 달에 300만 원이지만 통장에는 그보다 적게 들어옵니다. 네 가지 사회보험과 두 가지 세금을 먼저 떼기 때문이에요.
 
+<p class="cta"><a class="btn primary" href="../../pay/net-salary/">실수령액 계산하기</a></p>
+
 ## 항목과 요율
 
 아래는 회사 몫을 뺀 근로자 부담분입니다.

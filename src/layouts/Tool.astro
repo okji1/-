@@ -50,9 +50,11 @@ const jsonLd = [
   </nav>
   <div class="tool-head">
     <h1>{tool.name}</h1>
-    <StarButton id={tool.id} name={tool.name} />
-    <button type="button" class="link" data-share={tool.name}>공유</button>
-    {canEmbed && <button type="button" class="link" data-open-embed>퍼가기</button>}
+    <div class="tool-actions">
+      <StarButton id={tool.id} name={tool.name} />
+      <button type="button" class="link" data-share={tool.name}>공유</button>
+      {canEmbed && <button type="button" class="link" data-open-embed>퍼가기</button>}
+    </div>
     <p>{tool.purpose}</p>
   </div>
   <noscript><p class="notice">계산하려면 브라우저 설정에서 JavaScript를 켜 주세요. 아래 공식과 예시는 그대로 볼 수 있어요.</p></noscript>

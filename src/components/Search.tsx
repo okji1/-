@@ -78,7 +78,8 @@ export default function Search({ items, onDialog = false }: { items: SearchItem[
               // 멈춰 있는 마우스 아래에 목록이 떠도 선택이 바뀌지 않게, 실제로 움직였을 때만 따라간다.
               onMouseMove={(e) => (e.movementX || e.movementY) && setActive(i)}
             >
-              {item.name}
+              <span>{item.name}</span>
+              {item.group && <small>{item.group}</small>}
             </a>
           </li>
         ))}

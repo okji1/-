@@ -20,5 +20,5 @@ const jsonLd = [{
 <Base title={`${category.name} 도구 ${category.tools.length}개 – ${siteName}`} description={`${category.intro} ${names} 등을 로그인 없이 바로 쓸 수 있어요.`} path={category.path} jsonLd={jsonLd}>
   <nav class="trail" aria-label="현재 위치"><a href={url('/')}>홈</a><span aria-hidden="true">/</span><span aria-current="page">{category.name}</span></nav>
   <div class="page-head"><h1>{category.name}</h1><p>{category.intro}</p></div>
-  <ul class="cards">{category.tools.map((tool) => <ToolCard tool={tool} />)}</ul>
+  <ul class="cards dense-sm">{category.tools.map((tool) => <ToolCard tool={tool} />)}</ul>
 </Base>

@@ -1,5 +1,5 @@
 import { navigate } from 'astro:transitions/client';
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { Result, type Outcome } from '../../components/Result';
 import { FieldError, useCompletion, useConfirm, useHydrated } from '../../components/ui';
 import { decimalHours, formatShort, parseClock, tidyClock, typeClock } from '../../lib/clock';
@@ -21,6 +21,7 @@ const blankRow = (open = false): Row => ({ open, start: '', end: '', nextDay: fa
 const makeRows = (fill: Partial<Rows> = {}): Rows =>
   Object.fromEntries(DAYS.map((day) => [day, fill[day] ?? blankRow(day === 'mon')])) as Rows;
 const filled = (row: Row) => !!(row.start || row.end || row.nextDay || row.rest);
+const same = (a: Row, b: Row) => a.start === b.start && a.end === b.end && a.nextDay === b.nextDay && a.rest === b.rest;
 const toShift = (row: Row): Shift => ({
   start: row.start,
   end: row.end,
@@ -60,9 +61,9 @@ export default function Panel() {
   const [rows, setRows] = useState<Rows>(makeRows);
   const [left, setLeft] = useState<Record<string, boolean>>({});
   const [edited, setEdited] = useState(false);
-  const [removed, setRemoved] = useState<{ day: Day; row: Row } | null>(null);
+  /** 방금 한 일을 되돌릴 근무표. 안내는 그 일을 한 자리에 보인다. */
+  const [undo, setUndo] = useState<{ at: Day | 'top'; rows: Rows; text: string } | null>(null);
   const [moved, setMoved] = useState<Day | null>(null);
-  const [message, setMessage] = useState('');
   const [dialog, ask] = useConfirm();
   const ready = useHydrated();
   const form = useRef<HTMLFormElement>(null);
@@ -102,8 +103,7 @@ export default function Panel() {
 
   const patch = (day: Day, change: Partial<Row>) => {
     setEdited(true);
-    setRemoved(null);
-    setMessage('');
+    setUndo(null);
     setRows((old) => ({ ...old, [day]: { ...old[day], ...change } }));
   };
   const names = (days: readonly Day[]) => `${days.map((d) => NAMES[d]).join('·')}요일`;
@@ -111,12 +111,12 @@ export default function Panel() {
   const monday = calculate({ days: { mon: toShift(rows.mon) } });
   async function copyMonday() {
     const targets = ['tue', 'wed', 'thu', 'fri'] as const;
-    const used = targets.filter((day) => filled(rows[day]));
+    const used = targets.filter((day) => filled(rows[day]) && !same(rows[day], rows.mon));
     if (used.length && !(await ask(`${names(used)}에 이미 입력한 근무가 있어요. 월요일 근무로 덮어쓸까요?`, '덮어쓰기'))) return;
     setEdited(true);
-    setRemoved(null);
+    setUndo({ at: 'mon', rows, text: '화~금요일에 복사했어요.' });
     setRows((old) => ({ ...old, ...Object.fromEntries(targets.map((day) => [day, { ...old.mon }])) }));
-    setMessage('월요일 근무를 화·수·목·금요일에 복사했어요.');
+    requestAnimationFrame(() => form.current?.querySelector<HTMLElement>('[data-undo]')?.focus({ preventScroll: true }));
   }
   async function moveTo(day: Day) {
     if (!moved || day === moved) return;
@@ -126,23 +126,37 @@ export default function Panel() {
     focus(day);
   }
   function remove(day: Day) {
-    setRemoved(filled(rows[day]) ? { day, row: rows[day] } : null);
-    setMessage('');
+    setUndo(filled(rows[day]) ? { at: day, rows, text: '비웠어요.' } : null);
     setRows((old) => ({ ...old, [day]: blankRow() }));
     if (moved === day) setMoved(null);
     requestAnimationFrame(() => form.current?.querySelector<HTMLElement>(`[data-add="${day}"]`)?.focus());
   }
-  function start(next: Rows) {
+  const anyFilled = DAYS.some((day) => filled(rows[day]));
+  const dirty = anyFilled || DAYS.some((day) => rows[day].open !== (day === 'mon'));
+  function start(next: Rows, text: string) {
+    setUndo(anyFilled ? { at: 'top', rows, text } : null);
     setRows(next);
     setLeft({});
     setEdited(false);
-    setRemoved(null);
     setMoved(null);
-    setMessage('');
   }
+  function restore() {
+    if (!undo) return;
+    const { at } = undo;
+    setRows(undo.rows);
+    setUndo(null);
+    requestAnimationFrame(() => form.current?.querySelector<HTMLElement>(at === 'mon' ? '[data-copy], [name="mon-start"]' : `[name="${at === 'top' ? 'mon' : at}-start"]`)?.focus());
+  }
+  const undoNote = (at: Day | 'top') =>
+    undo?.at === at && (
+      <span className="undo">
+        {undo.text}
+        <button type="button" className="link" data-undo onClick={restore}>되돌리기</button>
+      </span>
+    );
   async function loadExample() {
-    if (DAYS.some((day) => filled(rows[day])) && !(await ask('지금 입력한 근무표를 예시로 바꿀까요?'))) return;
-    start(EXAMPLE());
+    if (anyFilled && !(await ask('지금 입력한 근무표를 예시로 바꿀까요?'))) return;
+    start(EXAMPLE(), '예시로 바꿨어요.');
   }
 
   return (
@@ -150,10 +164,13 @@ export default function Panel() {
       <form className="panel" ref={form} aria-label="이번 주 근무표" onSubmit={(e) => e.preventDefault()}>
         <div className="panel-head">
           <h2>이번 주 근무표</h2>
-          <button type="button" className="link" disabled={!ready || !('minutes' in monday)} onClick={copyMonday}>평일에 복사</button>
-          <button type="button" className="link" disabled={!ready} onClick={loadExample}>예시 불러오기</button>
-          <button type="button" className="link" disabled={!ready} onClick={() => { start(makeRows()); focus('mon'); }}>초기화</button>
+          <div>
+            <button type="button" className="link" disabled={!ready} onClick={loadExample}>예시 불러오기</button>
+            {dirty && <button type="button" className="link" onClick={() => { start(makeRows(), '모두 지웠어요.'); focus('mon'); }}>초기화</button>}
+          </div>
         </div>
+        <p className="week-guide">{undoNote('top') || '월요일 출근부터 넣어 보세요. 0900처럼 써도 돼요.'}</p>
+        <p className="sr-only" role="status">{undo && `${undo.at === 'top' || undo.at === 'mon' ? '' : `${NAMES[undo.at]}요일을 `}${undo.text}`}</p>
         <fieldset className="fields week" disabled={!ready}>
           <legend className="sr-only">요일별 출근, 퇴근, 휴게시간</legend>
           {moved && (
@@ -164,7 +181,7 @@ export default function Panel() {
               </select>
             </label>
           )}
-          <p className="week-head" aria-hidden="true"><span>출근</span><span>퇴근</span><span>휴게(분)</span></p>
+          <p className="week-head" aria-hidden="true"><span>출근</span><span>퇴근</span><span>휴게(분)</span><span>실근무</span></p>
           {DAYS.map((day) => {
             const row = rows[day];
             const name = `${NAMES[day]}요일`;
@@ -175,6 +192,7 @@ export default function Panel() {
                   <button type="button" className="link" data-add={day} aria-label={`${name} 근무 추가`} onClick={() => { patch(day, { open: true }); focus(day); }}>
                     ＋ 근무 추가
                   </button>
+                  {undoNote(day)}
                 </div>
               );
             const own = showError && problem?.day === day ? problem : null;
@@ -196,47 +214,41 @@ export default function Panel() {
                 patch(day, { [key]: key === 'rest' ? e.target.value : typeClock(e.target.value) }),
             });
             return (
-              <div className="week-row" key={day} role="group" aria-label={name}>
-                <b>{NAMES[day]}</b>
-                <input {...field('start', '출근 시각')} className="start" placeholder="09:00" />
-                <input {...field('end', '퇴근 시각')} className="end" placeholder="18:00" />
-                <label className="check next">
-                  <input type="checkbox" name={`${day}-next`} aria-label={`${name} 다음 날 퇴근`} checked={row.nextDay} onChange={(e) => patch(day, { nextDay: e.target.checked })} />
-                  다음 날
-                </label>
-                <input {...field('rest', '휴게시간(분)')} className="rest" placeholder="휴게 0" />
-                <span className="worked">{'minutes' in single ? formatShort(single.minutes) : '—'}</span>
-                <button type="button" className="icon" aria-label={`${name} 비우기`} onClick={() => remove(day)}>✕</button>
-                {own && (
-                  <FieldError id={`${day}-error`}>
-                    {own.message}
-                    {own.fix && (
-                      <button type="button" className="btn small" onClick={() => patch(day, { nextDay: own.fix === 'next' })}>
-                        {own.fix === 'next' ? '다음 날로 계산' : '같은 날로 계산'}
-                      </button>
-                    )}
-                  </FieldError>
+              <Fragment key={day}>
+                <div className="week-row" role="group" aria-label={name}>
+                  <b>{NAMES[day]}</b>
+                  <label className="start"><span>출근</span><input {...field('start', '출근 시각')} placeholder="09:00" /></label>
+                  <label className="end"><span>퇴근</span><input {...field('end', '퇴근 시각')} placeholder="18:00" /></label>
+                  <label className="rest"><span>휴게(분)</span><input {...field('rest', '휴게(분)')} placeholder="0" /></label>
+                  <label className="check next">
+                    <input type="checkbox" name={`${day}-next`} aria-label={`${name} 다음 날 퇴근`} checked={row.nextDay} onChange={(e) => patch(day, { nextDay: e.target.checked })} />
+                    다음 날
+                  </label>
+                  <span className="worked"><span>실근무 </span>{'minutes' in single ? formatShort(single.minutes) : '—'}</span>
+                  <button type="button" className="icon" aria-label={`${name} 비우기`} onClick={() => remove(day)}>✕</button>
+                  {own && (
+                    <FieldError id={`${day}-error`}>
+                      {own.message}
+                      {own.fix && (
+                        <button type="button" className="btn small" onClick={() => patch(day, { nextDay: own.fix === 'next' })}>
+                          {own.fix === 'next' ? '다음 날로 계산' : '같은 날로 계산'}
+                        </button>
+                      )}
+                    </FieldError>
+                  )}
+                </div>
+                {/* 복사할 월요일 근무가 완성됐을 때만 바로 아래에 보인다. */}
+                {day === 'mon' && 'minutes' in monday && (
+                  <div className="week-copy">
+                    {undoNote('mon') || <button type="button" className="btn small" data-copy onClick={copyMonday}>월요일 근무를 평일에 복사</button>}
+                  </div>
                 )}
-              </div>
+              </Fragment>
             );
           })}
         </fieldset>
-        <p className="hint" role="status">{removed ? `${NAMES[removed.day]}요일을 비웠어요.` : message}</p>
-        {removed && (
-          <button
-            type="button"
-            className="btn"
-            onClick={() => {
-              setRows((old) => ({ ...old, [removed.day]: removed.row }));
-              setRemoved(null);
-              focus(removed.day);
-            }}
-          >
-            되돌리기
-          </button>
-        )}
       </form>
-      <Result id="time-weekly" label="주간 합계" outcome={outcome} showError={showError} actions={
+      <Result id="time-weekly" label="주간 합계" outcome={outcome} showError={showError} prompt="출근과 퇴근 시각을 넣으면 합계가 바로 나와요." actions={
         <button type="button" className="btn wide handoff" disabled={!('minutes' in result) || result.minutes === 0} onClick={() => { if ('minutes' in result) giveHours(result.minutes); void navigate(url('/pay/weekly-allowance/')); }}>
           주휴수당 계산하기
         </button>
