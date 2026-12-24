@@ -13,7 +13,8 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   timeout: 30_000,
   expect: { timeout: 7_000 },
-  reporter: [['list'], ['html', { open: 'never' }]],
+  // GitHub에서는 실패한 검사 이름과 이유를 실행 화면에 바로 표시한다.
+  reporter: [['list'], ['html', { open: 'never' }], ...(process.env.CI ? [['github'] as const] : [])],
   use: { baseURL: live || `http://localhost:${port}${base}`, locale: 'ko-KR', timezoneId: 'Asia/Seoul', serviceWorkers: 'block', trace: 'on-first-retry' },
   webServer: live ? undefined : { command: `npx astro preview --ignore-lock --port ${port}`, url: `http://localhost:${port}${base}`, reuseExistingServer: !process.env.CI },
   projects: [
