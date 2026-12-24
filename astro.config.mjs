@@ -1,7 +1,7 @@
 import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
 
-// 배포 위치는 환경 변수로만 바꾼다. 예) GitHub Pages: SITE_URL=https://okji1.github.io BASE_PATH=/-/
+// 배포 위치는 환경 변수로만 바꾼다. 예) 하위 경로: SITE_URL=https://example.com BASE_PATH=/tools/
 export default defineConfig({
   site: process.env.SITE_URL || 'https://insuweave.co.kr',
   base: process.env.BASE_PATH || '/',

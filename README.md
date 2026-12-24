@@ -23,17 +23,23 @@ npm run dev        # http://localhost:4321
 
 ## 배포
 
-`main`에 올리면 `.github/workflows/site.yml`이 검사한 뒤 GitHub Pages로 배포합니다. 저장소 **Settings > Pages > Source**를 **GitHub Actions**로 바꿔야 배포가 시작됩니다. 비공개 저장소의 Pages는 유료 요금제에서만 쓸 수 있습니다.
+운영 주소는 https://insuweave.co.kr 이고, 서버의 Caddy가 정적 파일을 그대로 내보냅니다. DB나 앱 서버는 없습니다.
 
-`dist/`는 일반 정적 파일이라 다른 정적 호스팅에도 그대로 올릴 수 있습니다.
+1. `.env.deploy.example`을 `.env.deploy`로 복사해 접속 정보와 설정을 채웁니다. 이 파일은 저장소에 올라가지 않습니다.
+2. `npm run deploy`를 실행합니다. 검사, 빌드, 업로드, 전환, 응답 확인을 차례로 합니다.
+3. 문제가 있으면 `npm run rollback`으로 바로 전 버전으로 되돌립니다.
+
+서버에는 최근 5개 버전이 `insuweave/site/releases/`에 남고 `current` 링크가 현재 버전을 가리킵니다. `server/`의 두 파일은 서버 `~/insuweave/`에 있는 Caddy 설정과 같은 내용입니다. 설정을 바꾸면 서버에 복사한 뒤 `sudo docker compose up -d --force-recreate`를 실행합니다.
+
+`main`에 올리면 GitHub Actions가 검사만 합니다.
 
 ### 설정
 
-로컬에서는 환경 변수로, GitHub에서는 **Settings > Secrets and variables > Actions > Variables**에 같은 이름으로 넣습니다. 전체 목록은 `.env.example`에 있습니다.
+`.env.deploy`에 넣습니다. 전체 목록은 `.env.example`에 있습니다.
 
 | 이름 | 설명 |
 | --- | --- |
-| `SITE_URL`, `BASE_PATH` | 배포 주소. Pages 기본값은 `https://okji1.github.io`, `/-/` |
+| `SITE_URL`, `BASE_PATH` | 배포 주소와 하위 경로 |
 | `PUBLIC_INDEXABLE` | `true`일 때만 검색 노출. 기본은 모든 페이지가 `noindex` |
 | `PUBLIC_OPERATOR_NAME`, `PUBLIC_CONTACT_EMAIL` | 소개, 개인정보처리방침, 약관에 표시할 운영자 정보 |
 | `PUBLIC_ADS_ENABLED`, `PUBLIC_ADSENSE_CLIENT`, `PUBLIC_ADSENSE_SLOT`, `ADS_TXT` | 광고. 네 값을 모두 승인된 계정의 값으로 채운 뒤 켠다 |

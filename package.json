@@ -13,7 +13,9 @@
     "test": "vitest run",
     "build": "astro build",
     "preview": "astro preview",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "deploy": "node --env-file=.env.deploy scripts/deploy.mjs",
+    "rollback": "node --env-file=.env.deploy scripts/deploy.mjs --rollback"
   },
   "dependencies": {
     "@astrojs/react": "^7.1.11",
