@@ -282,3 +282,24 @@ main > .related { margin-top: 0; }
 .diff .added { background: var(--added-tint); color: var(--added); }
 :root { --added: #146c36; --added-tint: #e7f7ec; }
 :root[data-theme='dark'] { --added: #9ce0b1; --added-tint: #17392a; }
+
+.drop { position: relative; display: grid; gap: 4px; place-items: center; padding: 24px 16px; border: 2px dashed var(--field); border-radius: 14px; text-align: center; cursor: pointer; }
+.drop input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0 !important; opacity: 0; cursor: pointer; }
+.drop strong { color: var(--link); }
+.drop span { font-size: 14px; font-weight: 400; color: var(--muted); }
+.drop.over, .drop:hover { background: var(--tint); }
+.drop:focus-within { outline: 3px solid var(--link); outline-offset: 2px; }
+.source { margin-top: 14px; }
+.preview, .crop, .qr { background: repeating-conic-gradient(#d9e0ea 0 25%, #fff 0 50%) 0 0 / 20px 20px; border-radius: 10px; }
+.preview { display: block; max-width: 100%; max-height: 320px; margin-inline: auto; }
+.crop { position: relative; width: fit-content; margin: 0 auto 10px; overflow: hidden; touch-action: none; cursor: crosshair; user-select: none; }
+.crop img { display: block; max-width: 100%; max-height: 360px; pointer-events: none; }
+.crop span { position: absolute; border: 2px solid #fff; outline: 2px solid #174bc7; box-shadow: 0 0 0 2000px #0b142580; }
+.image-result { display: grid; gap: 14px; margin: 12px 0; }
+.qr { width: 100%; max-width: 280px; margin-inline: auto; background: #fff; aspect-ratio: 1; }
+.swatch { height: 96px; margin: 12px 0; border: 1px solid var(--field); border-radius: 12px; }
+.schedule > div { max-height: 480px; margin-top: 14px; overflow: auto; border: 1px solid var(--line); border-radius: 10px; }
+.schedule table { width: 100%; border-collapse: collapse; white-space: nowrap; }
+.schedule th, .schedule td { padding: 9px 14px; text-align: right; border-bottom: 1px solid var(--line); }
+.schedule thead th { position: sticky; top: 0; background: var(--tint); }
+.schedule th:first-child { text-align: center; }

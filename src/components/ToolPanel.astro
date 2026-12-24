@@ -28,6 +28,28 @@ import TextReplace from '../tools/text-replace/Panel';
 import TextLines from '../tools/text-lines/Panel';
 import TextDiff from '../tools/text-diff/Panel';
 import TextCase from '../tools/text-case/Panel';
+import ImageCompress from '../tools/image-compress/Panel';
+import ImageResize from '../tools/image-resize/Panel';
+import ImageConvert from '../tools/image-convert/Panel';
+import ImageCrop from '../tools/image-crop/Panel';
+import ImageRotate from '../tools/image-rotate/Panel';
+import ImageMetadata from '../tools/image-metadata/Panel';
+import DevJson from '../tools/dev-json/Panel';
+import DevUrl from '../tools/dev-url/Panel';
+import DevBase64 from '../tools/dev-base64/Panel';
+import DevUnix from '../tools/dev-unix/Panel';
+import DevBase from '../tools/dev-base/Panel';
+import DevColor from '../tools/dev-color/Panel';
+import RandomPick from '../tools/random-pick/Panel';
+import RandomTeams from '../tools/random-teams/Panel';
+import RandomNumber from '../tools/random-number/Panel';
+import RandomShuffle from '../tools/random-shuffle/Panel';
+import QrLink from '../tools/qr-link/Panel';
+import QrWifi from '../tools/qr-wifi/Panel';
+import QrMemo from '../tools/qr-memo/Panel';
+import MoneySimple from '../tools/money-simple/Panel';
+import MoneyCompound from '../tools/money-compound/Panel';
+import MoneyLoan from '../tools/money-loan/Panel';
 interface Props { id: string }
 const { id } = Astro.props;
 ---
@@ -59,3 +81,25 @@ const { id } = Astro.props;
 {id === 'text-lines' && <TextLines client:load />}
 {id === 'text-diff' && <TextDiff client:load />}
 {id === 'text-case' && <TextCase client:load />}
+{id === 'image-compress' && <ImageCompress client:load />}
+{id === 'image-resize' && <ImageResize client:load />}
+{id === 'image-convert' && <ImageConvert client:load />}
+{id === 'image-crop' && <ImageCrop client:load />}
+{id === 'image-rotate' && <ImageRotate client:load />}
+{id === 'image-metadata' && <ImageMetadata client:load />}
+{id === 'dev-json' && <DevJson client:load />}
+{id === 'dev-url' && <DevUrl client:load />}
+{id === 'dev-base64' && <DevBase64 client:load />}
+{id === 'dev-unix' && <DevUnix client:load />}
+{id === 'dev-base' && <DevBase client:load />}
+{id === 'dev-color' && <DevColor client:load />}
+{id === 'random-pick' && <RandomPick client:load />}
+{id === 'random-teams' && <RandomTeams client:load />}
+{id === 'random-number' && <RandomNumber client:load />}
+{id === 'random-shuffle' && <RandomShuffle client:load />}
+{id === 'qr-link' && <QrLink client:load />}
+{id === 'qr-wifi' && <QrWifi client:load />}
+{id === 'qr-memo' && <QrMemo client:load />}
+{id === 'money-simple' && <MoneySimple client:load />}
+{id === 'money-compound' && <MoneyCompound client:load />}
+{id === 'money-loan' && <MoneyLoan client:load />}

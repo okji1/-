@@ -25,12 +25,13 @@ interface Props {
   resultLabel: string;
   fields: readonly Field[];
   initial?: Values;
-  example: Values;
+  example?: Values;
   compute: (values: Values) => Outcome | Promise<Outcome>;
   /** 누를 때만 실행하는 도구의 버튼 이름 */
   manual?: string;
   resultActions?: (values: Values, ok: boolean) => ReactNode;
-  children?: ReactNode;
+  /** 입력칸 위에 두는 화면 (파일 선택 등). 값을 함께 읽고 바꿀 수 있다. */
+  before?: (form: { values: Values; set: (patch: Values) => void }) => ReactNode;
 }
 
 const HEAVY = 20_000;
@@ -40,12 +41,13 @@ const failed: Outcome = { status: 'error', message: '이 브라우저에서 처�
 const tidy = (type: Field['type'], value: string) =>
   type === 'clock' ? tidyClock(value) : type === 'duration' ? tidyDuration(value) : type === 'hms' ? tidyHms(value) : value;
 
-export function FormTool({ id, title, resultLabel, fields, initial = {}, example, compute, manual, resultActions, children }: Props) {
+export function FormTool({ id, title, resultLabel, fields, initial = {}, example, compute, manual, resultActions, before }: Props) {
   const empty = useMemo(() => ({ ...Object.fromEntries(fields.map((f) => [f.name, ''])), ...initial }) as Values, []);
   const [values, setValues] = useState<Values>(empty);
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [edited, setEdited] = useState(false);
   const [settled, setSettled] = useState<{ values: Values; outcome: Outcome } | null>(null);
+  const [busy, setBusy] = useState<Values | null>(null);
   const [dialog, ask] = useConfirm();
   const form = useRef<HTMLFormElement>(null);
   const ready = useHydrated();
@@ -74,7 +76,7 @@ export function FormTool({ id, title, resultLabel, fields, initial = {}, example
 
   const current = settled?.values === values ? settled.outcome : null;
   const outcome: Outcome = manual
-    ? (current ?? { status: 'blank' })
+    ? (current ?? (busy === values ? PENDING : { status: 'blank' }))
     : direct && !(direct instanceof Promise)
       ? direct
       : (current ?? PENDING);
@@ -96,13 +98,17 @@ export function FormTool({ id, title, resultLabel, fields, initial = {}, example
   async function run() {
     setEdited(true);
     const snapshot = values;
+    setSettled(null);
+    setBusy(snapshot);
     let next: Outcome;
     try {
       next = await compute(snapshot);
     } catch {
       next = failed;
     }
+    // 그사이 값이 바뀌었으면 snapshot이 현재 값과 달라 결과가 표시되지 않는다.
     setSettled({ values: snapshot, outcome: next });
+    setBusy((now) => (now === snapshot ? null : now));
   }
   async function loadExample() {
     if (hasInput && !(await ask('지금 입력한 값을 예시로 바꿀까요?'))) return;
@@ -229,15 +235,15 @@ export function FormTool({ id, title, resultLabel, fields, initial = {}, example
         >
           <div className="panel-head">
             <h2>{title}</h2>
-            <button type="button" className="link" disabled={!ready} onClick={loadExample}>예시 불러오기</button>
+            {example && <button type="button" className="link" disabled={!ready} onClick={loadExample}>예시 불러오기</button>}
             <button type="button" className="link" disabled={!ready} onClick={reset}>초기화</button>
           </div>
           <fieldset className="fields" disabled={!ready}>
             <legend className="sr-only">입력</legend>
+            {before?.({ values, set: applyPatch })}
             {fields.map(renderField)}
-            {children}
             {showError && !shown && <p className="field-error" role="alert">{outcome.message}</p>}
-            {manual && <button type="submit" className="btn primary wide">{manual}</button>}
+            {manual && <button type="submit" className="btn primary wide" disabled={busy === values}>{manual}</button>}
           </fieldset>
         </form>
         <Result id={id} label={resultLabel} outcome={outcome} showError={showError} actions={resultActions?.(values, outcome.status === 'ok')} />

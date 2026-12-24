@@ -38,6 +38,18 @@ const examples: Record<string, (string | RegExp)[]> = {
   'text-lines': ['1곳'],
   'text-diff': ['−1 / +1'],
   'text-case': ['1자'],
+  'dev-json': ['올바른 JSON'],
+  'dev-url': ['완료'],
+  'dev-base64': ['완료'],
+  'dev-unix': ['1970-01-01 09:00:00 KST', '1970-01-01T00:00:00Z'],
+  'dev-base': ['255', '11111111', '377'],
+  'dev-color': ['255, 0, 0', '#FF0000'],
+  'qr-link': ['완성'],
+  'qr-wifi': ['완성'],
+  'qr-memo': ['완성'],
+  'money-simple': ['30,000원', '1,230,000원'],
+  'money-compound': ['20,100원', '1,020,100원'],
+  'money-loan': ['100,000원', '1,200,000원'],
 };
 const outputs: Record<string, string> = {
   'text-spaces': 'a b\n\n오늘 할 일',
@@ -46,6 +58,9 @@ const outputs: Record<string, string> = {
   'text-replace': 'ba',
   'text-lines': 'a,b',
   'text-case': 'AB한',
+  'dev-json': '[1,2]',
+  'dev-url': '%EC%9D%B8%EC%8A%88%EC%9C%84%EB%B8%8C%20%EB%8F%84%EA%B5%AC',
+  'dev-base64': 'YWJj',
 };
 
 for (const [id, texts] of Object.entries(examples)) {
@@ -67,7 +82,8 @@ for (const [id, texts] of Object.entries(examples)) {
 }
 
 test('공개한 모든 도구에 화면 검사가 있다', () => {
-  const custom = ['image', 'dev', 'random', 'qr', 'money'];
+  // media.spec.ts에서 따로 검사하는 도구
+  const custom = ['image', 'random'];
   const missing = released.filter((id) => !(id in examples) && !custom.some((c) => id.startsWith(`${c}-`)));
   expect(missing).toEqual([]);
 });

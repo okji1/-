@@ -53,14 +53,18 @@ test('없는 경로는 404와 안내를 준다', async ({ page }) => {
   await expect(page.getByRole('dialog').getByRole('combobox')).toBeFocused();
 });
 
-for (const size of [{ width: 360, height: 800 }, { width: 390, height: 844 }, { width: 768, height: 1024 }, { width: 1440, height: 900 }]) {
-  test(`${size.width}px에서 가로 넘침이 없다`, async ({ page }, info) => {
+const sizes = [{ width: 360, height: 800 }, { width: 390, height: 844 }, { width: 768, height: 1024 }, { width: 1440, height: 900 }];
+const parts = 4;
+for (let part = 0; part < parts; part++) {
+  test(`네 가지 화면 폭에서 가로 넘침이 없다 (${part + 1}/${parts})`, async ({ page }, info) => {
     test.skip(info.project.name !== 'chrome');
-    await page.setViewportSize(size);
-    for (const path of paths) {
+    for (const path of paths.filter((_, i) => i % parts === part)) {
       await page.goto('.' + path);
-      const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-      expect(over, path).toBeLessThanOrEqual(0);
+      for (const size of sizes) {
+        await page.setViewportSize(size);
+        const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        expect(over, `${path} ${size.width}px`).toBeLessThanOrEqual(0);
+      }
     }
   });
 }

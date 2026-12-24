@@ -57,6 +57,17 @@ export function FieldError({ id, children }: { id: string; children: ReactNode }
   );
 }
 
+/** 결과 이미지 미리보기. 화면에서 빠지면 임시 주소를 바로 해제한다. */
+export function BlobImage({ blob, alt, className }: { blob: Blob; alt: string; className?: string }) {
+  const [src, setSrc] = useState<string>();
+  useEffect(() => {
+    const next = URL.createObjectURL(blob);
+    setSrc(next);
+    return () => URL.revokeObjectURL(next);
+  }, [blob]);
+  return src ? <img className={className} src={src} alt={alt} /> : <div className={className} />;
+}
+
 export function BlobDownload({ blob, name, children }: { blob: Blob; name: string; children: ReactNode }) {
   const [href, setHref] = useState<string>();
   useEffect(() => {
