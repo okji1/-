@@ -52,6 +52,7 @@ import MoneyCompound from '../tools/money-compound/Panel';
 import MoneyLoan from '../tools/money-loan/Panel';
 import PayWeeklyAllowance from '../tools/pay-weekly-allowance/Panel';
 import PayNetSalary from '../tools/pay-net-salary/Panel';
+import PayPerSecond from '../tools/pay-per-second/Panel';
 import PaySeverance from '../tools/pay-severance/Panel';
 import PayAnnualLeave from '../tools/pay-annual-leave/Panel';
 import PayOvertime from '../tools/pay-overtime/Panel';
@@ -110,6 +111,7 @@ const { id } = Astro.props;
 {id === 'money-loan' && <MoneyLoan client:load />}
 {id === 'pay-weekly-allowance' && <PayWeeklyAllowance client:load />}
 {id === 'pay-net-salary' && <PayNetSalary client:load />}
+{id === 'pay-per-second' && <PayPerSecond client:load />}
 {id === 'pay-severance' && <PaySeverance client:load />}
 {id === 'pay-annual-leave' && <PayAnnualLeave client:load />}
 {id === 'pay-overtime' && <PayOvertime client:load />}

@@ -4,7 +4,7 @@ description: 국민연금부터 지방소득세까지 월급에서 빠지는 항
 topic: pay
 order: 2
 reviewed: 2026-12-24
-tools: [pay-net-salary, pay-weekly-allowance]
+tools: [pay-net-salary, pay-weekly-allowance, pay-per-second]
 ---
 연봉 3,600만 원이면 한 달에 300만 원이지만 통장에는 그보다 적게 들어옵니다. 네 가지 사회보험과 두 가지 세금을 먼저 떼기 때문이에요.
 

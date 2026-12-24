@@ -23,6 +23,8 @@ export const collections = {
       seoTitle: z.string().max(60),
       description: z.string().min(30).max(160),
       purpose: z.string().max(60),
+      /** 도구 이름 대신 화면 맨 위에 크게 보일 문구 */
+      headline: z.string().max(30).optional(),
       reviewed: z.coerce.date(),
       faq: z.array(z.object({ q: z.string(), a: z.string() })).min(1),
     }),

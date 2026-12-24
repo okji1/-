@@ -118,3 +118,47 @@ test.describe('오프라인', () => {
     await expect.poll(() => page.evaluate(async () => (await caches.keys()).length)).toBe(0);
   });
 });
+
+test('초당 연봉: 타이머가 흐른 시간만큼 올라가고, 멈춤·이어서·처음부터가 된다', async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-12-24T00:00:00Z') });
+  await page.goto('./pay/per-second/');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('나는 1초에 얼마를 벌까?');
+  await expect(page).toHaveTitle(/^초당 연봉 계산기/);
+  const earned = page.getByTestId('earned');
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  await expect(earned).toHaveCount(0);
+  await page.locator('[name="salary"]').fill('40000000');
+  await expect(value(page)).toHaveText('5.34원');
+  await expect(earned).toHaveText('0.00원');
+  await expect(page.locator('.ticker')).toContainText('세전 · 주 5일 · 하루 8시간 · 공휴일 미반영');
+
+  await page.clock.pauseAt(new Date('2026-12-24T01:00:00Z'));
+  await button('시작').click();
+  await page.clock.runFor(10_000);
+  await expect(earned).toHaveText('53.42원');
+  await button('멈춤').click();
+  await expect(page.locator('.ticker [role="status"]')).toHaveText('멈췄어요. 10초 동안 53.42원');
+  await page.clock.runFor(5000);
+  await expect(earned).toHaveText('53.42원');
+  await button('이어서').click();
+  // 다른 탭에 다녀온 것처럼 시간만 건너뛰어도 그동안 번 돈이 빠지지 않는다.
+  await page.clock.fastForward(50_000);
+  await expect(earned).toHaveText('320.51원');
+  await expect(page.locator('.ticker')).toContainText('1분 0초 동안');
+  await button('처음부터').click();
+  await expect(earned).toHaveText('0.00원');
+  await expect(button('처음부터')).toHaveCount(0);
+
+  // 근무 조건을 바꾸면 새 금액으로 처음부터 센다.
+  await button('시작').click();
+  await page.clock.runFor(3000);
+  await page.locator('.more summary').click();
+  await page.locator('[name="days"]').fill('4');
+  await expect(value(page)).toHaveText('6.68원');
+  await expect(earned).toHaveText('0.00원');
+  await expect(button('시작')).toBeVisible();
+  await page.locator('[name="hours"]').fill('0');
+  await expect(page.locator('.field-error')).toContainText('하루 근무시간');
+  await expect(earned).toHaveCount(0);
+  expect(await page.evaluate(() => JSON.stringify([{ ...localStorage }, { ...sessionStorage }, location.href]))).not.toMatch(/40000000|40,000,000/);
+});

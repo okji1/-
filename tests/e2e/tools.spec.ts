@@ -52,6 +52,7 @@ const examples: Record<string, (string | RegExp)[]> = {
   'money-loan': ['100,000원', '1,200,000원'],
   'pay-weekly-allowance': ['82,560원', '495,360원', '2,156,880원'],
   'pay-net-salary': ['2,665,440원', '133,000원', '334,560원'],
+  'pay-per-second': ['5.34원', '321원', '19,231원', '31분 12초', '1.27원'],
   'pay-severance': ['1,080일', '88,641원', '92일'],
   'pay-annual-leave': ['16일', '2027년 3월 2일'],
   'pay-overtime': ['52,500원', '7,500원'],

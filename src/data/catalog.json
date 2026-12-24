@@ -941,8 +941,29 @@
     "example": "월 300만원 비과세 20만원",
     "edge": "비과세가 월급보다 크면 거부",
     "related": [
-      "pay-weekly-allowance",
+      "pay-per-second",
       "pay-severance"
+    ],
+    "phase": 4
+  },
+  {
+    "id": "pay-per-second",
+    "path": "/pay/per-second/",
+    "category": "pay",
+    "name": "초당 연봉 계산기",
+    "aliases": [
+      "초봉",
+      "시급 환산",
+      "1초",
+      "분당",
+      "타이머"
+    ],
+    "contract": "세전 연봉과 근무 조건 → 초·분·시간당 금액과 실시간 타이머",
+    "example": "4,000만원 주 5일 8시간=초당 5.34원",
+    "edge": "공휴일 미반영",
+    "related": [
+      "pay-net-salary",
+      "pay-overtime"
     ],
     "phase": 4
   },

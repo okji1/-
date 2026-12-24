@@ -52,6 +52,7 @@ export const released: readonly string[] = [
   'money-loan',
   'pay-weekly-allowance',
   'pay-net-salary',
+  'pay-per-second',
   'pay-severance',
   'pay-annual-leave',
   'pay-overtime',
