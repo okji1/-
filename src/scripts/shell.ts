@@ -107,6 +107,7 @@ async function share(button: HTMLElement) {
   }
 }
 
+// 캡처 단계에서 받아, 라우터가 링크를 처리하기 전에 검색 창을 연다.
 document.addEventListener('click', (event) => {
   const target = event.target as Element;
   const hit = (selector: string) => target.closest<HTMLElement>(selector);
@@ -159,7 +160,7 @@ document.addEventListener('click', (event) => {
     const card = el.closest<HTMLElement>('[data-card]');
     track('related_click', el.dataset.related!, card?.dataset.card);
   }
-});
+}, true);
 
 store.subscribe(syncSaved);
 darkQuery.addEventListener('change', applyTheme);
