@@ -1,6 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const base = process.env.BASE_PATH || '/';
+// E2E_URL을 주면 이미 배포된 사이트를 검사한다. 예) E2E_URL=https://insuweave.co.kr/
+const live = process.env.E2E_URL;
 const port = Number(process.env.PORT || 4331);
 
 // 미리 만든 dist/를 그대로 띄워 검사한다. 먼저 npm run build를 실행한다.
@@ -12,8 +14,8 @@ export default defineConfig({
   timeout: 30_000,
   expect: { timeout: 7_000 },
   reporter: [['list'], ['html', { open: 'never' }]],
-  use: { baseURL: `http://localhost:${port}${base}`, locale: 'ko-KR', timezoneId: 'Asia/Seoul', trace: 'on-first-retry' },
-  webServer: { command: `npx astro preview --ignore-lock --port ${port}`, url: `http://localhost:${port}${base}`, reuseExistingServer: !process.env.CI },
+  use: { baseURL: live || `http://localhost:${port}${base}`, locale: 'ko-KR', timezoneId: 'Asia/Seoul', trace: 'on-first-retry' },
+  webServer: live ? undefined : { command: `npx astro preview --ignore-lock --port ${port}`, url: `http://localhost:${port}${base}`, reuseExistingServer: !process.env.CI },
   projects: [
     { name: 'chrome', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 }, permissions: ['clipboard-read', 'clipboard-write'] } },
     { name: 'android', use: { ...devices['Pixel 7'], viewport: { width: 360, height: 800 }, permissions: ['clipboard-read', 'clipboard-write'] } },
