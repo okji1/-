@@ -1,11 +1,17 @@
 ---
+import { getEntry, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import ToolCard from '../../components/ToolCard.astro';
 import { activeCategories } from '../../data/tools';
+import { guidesIn } from '../../data/guides';
 import { siteName, url } from '../../lib/site';
 
 export const getStaticPaths = () => activeCategories.map((category) => ({ params: { category: category.id }, props: { category } }));
 const { category } = Astro.props;
+const about = await getEntry('categories', category.id);
+if (!about) throw new Error(`src/content/categories/${category.id}.md 설명이 없습니다`);
+const { Content } = await render(about);
+const guides = guidesIn(category.id);
 const names = category.tools.slice(0, 4).map((t) => t.name).join(', ');
 const absolute = (path: string) => new URL(url(path), Astro.site).href;
 const jsonLd = [{
@@ -21,4 +27,11 @@ const jsonLd = [{
   <nav class="trail" aria-label="현재 위치"><a href={url('/')}>홈</a><span aria-hidden="true">/</span><span aria-current="page">{category.name}</span></nav>
   <div class="page-head"><h1>{category.name}</h1><p>{category.intro}</p></div>
   <ul class="cards dense-sm">{category.tools.map((tool) => <ToolCard tool={tool} />)}</ul>
+  <article class="guide">
+    <Content />
+    {guides.length > 0 && (
+      <h2>더 읽어 보기</h2>
+      <ul>{guides.map((guide) => <li><a href={url(guide.path)}>{guide.data.title}</a></li>)}</ul>
+    )}
+  </article>
 </Base>

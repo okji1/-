@@ -1,10 +1,15 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { guides } from '../../data/guides';
+import { guideTopics } from '../../data/guides';
 import { siteName, url } from '../../lib/site';
 ---
-<Base title={`가이드 – ${siteName}`} description="주휴수당, 실수령액, 퇴직금, 연차처럼 일하면서 꼭 알아야 할 계산을 예시와 근거 법령으로 쉽게 풀어 설명합니다." path="/guide/">
+<Base title={`가이드 – ${siteName}`} description="주휴수당과 퇴직금, 대출 이자, 사진 용량, 아파트 평수처럼 생활에서 자주 헷갈리는 계산을 예시와 표로 쉽게 풀어 설명합니다." path="/guide/">
   <nav class="trail" aria-label="현재 위치"><a href={url('/')}>홈</a><span aria-hidden="true">/</span><span aria-current="page">가이드</span></nav>
   <div class="page-head"><h1>가이드</h1><p>계산기만으로 알기 어려운 조건과 예외를 풀어 설명해요.</p></div>
-  <ul class="rows">{guides.map((g) => <li><a href={url(g.path)}><strong>{g.data.title}</strong><span>{g.data.description}</span></a></li>)}</ul>
+  {guideTopics.map((topic) => (
+    <section class="tool-group">
+      <div class="section-head"><h2>{topic.name}</h2></div>
+      <ul class="rows">{topic.guides.map((g) => <li><a href={url(g.path)}><strong>{g.data.title}</strong><span>{g.data.description}</span></a></li>)}</ul>
+    </section>
+  ))}
 </Base>

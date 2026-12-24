@@ -1,6 +1,7 @@
 ---
 title: 월급에서 무엇이 얼마나 빠질까?
 description: 국민연금부터 지방소득세까지 월급에서 빠지는 항목과 요율, 2027년에 달라지는 점을 월급 300만 원 예시로 설명합니다.
+topic: pay
 order: 2
 reviewed: 2026-12-24
 tools: [pay-net-salary, pay-weekly-allowance]

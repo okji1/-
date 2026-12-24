@@ -1,6 +1,7 @@
 ---
 title: 퇴직금 계산 전에 챙길 숫자
 description: 퇴직금을 좌우하는 평균임금 구하는 법과 상여금·연차수당 넣는 법, 받는 시기, 퇴직일을 정할 때 살필 점을 정리했습니다.
+topic: pay
 order: 3
 reviewed: 2026-12-24
 tools: [pay-severance, pay-annual-leave]

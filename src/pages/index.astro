@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import Search from '../components/Search';
 import ToolCard from '../components/ToolCard.astro';
 import { activeCategories, searchItems, tools } from '../data/tools';
-import { guides } from '../data/guides';
+import { guideTopics } from '../data/guides';
 import { siteName, url } from '../lib/site';
 
 const first = tools.slice(0, 3);
@@ -70,7 +70,7 @@ const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: si
   <section aria-labelledby="guide-title">
     <div class="section-head"><h2 id="guide-title">알아 두면 좋은 가이드</h2><a href={url('/guide/')}>모두 보기</a></div>
     <ul class="rows">
-      {guides.slice(0, 3).map((g) => <li><a href={url(g.path)}><strong>{g.data.title}</strong><span>{g.data.description}</span></a></li>)}
+      {guideTopics.slice(0, 3).map((t) => t.guides[0]!).map((g) => <li><a href={url(g.path)}><strong>{g.data.title}</strong><span>{g.data.description}</span></a></li>)}
     </ul>
   </section>
 </Base>

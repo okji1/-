@@ -322,9 +322,9 @@ main > .guide + .related { margin-top: 40px; }
   .week-row.closed { grid-template-columns: 20px 1fr auto; padding-block: 2px; }
   .week-copy { margin: 0 0 8px 28px; }
 }
+@media (max-width: 420px) { .guide th, .guide td { padding-inline: 4px; font-size: 14px; overflow-wrap: anywhere; } }
 @media (max-width: 359px) {
   .week-row .worked > span { display: none; }
-  .guide th, .guide td { padding-inline: 4px; font-size: 14px; overflow-wrap: anywhere; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
 

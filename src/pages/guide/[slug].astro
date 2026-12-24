@@ -7,7 +7,8 @@ import { siteName, url } from '../../lib/site';
 export const getStaticPaths = () => guides.map((guide) => ({ params: { slug: guide.id }, props: { guide } }));
 const { guide } = Astro.props;
 const { Content } = await renderGuide(guide);
-const { title, description, reviewed } = guide.data;
+const { title, description, reviewed, topic } = guide.data;
+const caution = { pay: '일반적인 기준을 설명한 글이라 실제 계약과 사업장 규정에 따라 달라질 수 있어요.', money: '이해를 돕기 위한 설명이며 특정 상품을 권하지 않아요. 실제 금액은 금융회사의 약관과 계약서를 따릅니다.' }[topic as string];
 const day = reviewed.toISOString().slice(0, 10);
 const absolute = (path: string) => new URL(url(path), Astro.site).href;
 const jsonLd = [
@@ -37,10 +38,10 @@ const jsonLd = [
   <article class="guide page">
     <h1>{title}</h1>
     <Content />
-    <p class="reviewed">내용 확인일 <time datetime={day}>{day}</time>. 일반적인 기준을 설명한 글이라 실제 계약과 사업장 규정에 따라 달라질 수 있어요.</p>
+    <p class="reviewed">내용 확인일 <time datetime={day}>{day}</time>{caution && `. ${caution}`}</p>
   </article>
   <section class="related" aria-labelledby="related-title">
-    <h2 id="related-title">바로 계산하기</h2>
+    <h2 id="related-title">{['photo', 'writing', 'site'].includes(topic) ? '바로 써 보기' : '바로 계산하기'}</h2>
     <ul class="cards">{guide.tools.map((tool) => <ToolCard tool={tool} />)}</ul>
   </section>
 </Base>

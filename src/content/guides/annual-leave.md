@@ -1,6 +1,7 @@
 ---
 title: 입사 첫해부터 보는 연차 발생 기준
 description: 첫해 매달 하루씩 생기는 연차부터 1년 뒤 15일, 3년 뒤 가산까지 입사일 기준으로 연차가 생기는 순서를 표로 보여 줍니다.
+topic: pay
 order: 4
 reviewed: 2026-12-24
 tools: [pay-annual-leave, time-weekdays, time-date-offset]

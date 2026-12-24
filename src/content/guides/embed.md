@@ -1,7 +1,8 @@
 ---
 title: 내 블로그에 계산기 넣는 방법
 description: 인슈위브 계산기를 티스토리, 워드프레스 같은 블로그 글 안에 무료로 넣는 방법과 크기 조절, 개인정보 처리 방식을 안내합니다.
-order: 6
+topic: site
+order: 90
 reviewed: 2026-12-24
 tools: [time-weekly, pay-weekly-allowance, math-area]
 ---

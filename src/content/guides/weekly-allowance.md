@@ -1,6 +1,7 @@
 ---
 title: 주휴수당, 나도 받을 수 있을까?
 description: 주휴수당을 받는 세 가지 조건과 시간별 계산법, 자주 헷갈리는 결근·지각·퇴사 상황을 예시로 정리했습니다.
+topic: pay
 order: 1
 reviewed: 2026-12-24
 tools: [pay-weekly-allowance, time-weekly, pay-overtime]

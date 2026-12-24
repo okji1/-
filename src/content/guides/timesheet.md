@@ -1,6 +1,7 @@
 ---
 title: 근무시간을 틀리지 않게 기록하는 법
 description: 7시간 30분을 7.3시간으로 적는 실수부터 야간근무, 휴게시간, 반올림까지 근무시간을 정확히 적고 합산하는 방법을 알려 드립니다.
+topic: pay
 order: 5
 reviewed: 2026-12-24
 tools: [time-weekly, time-decimal, time-sum, time-difference]

@@ -139,3 +139,19 @@ test('저장이 막힌 브라우저에서도 계산하고, 즐겨찾기는 이�
   await expect(page.locator('[data-favorite-list] > :visible')).toHaveCount(1);
   expect(errors).toEqual([]);
 });
+
+test('카테고리 페이지는 도구 고르는 법과 관련 가이드를 보여 준다', async ({ page }) => {
+  await page.goto('./image/');
+  const about = page.locator('.guide');
+  await expect(about.getByRole('heading', { name: '어떤 도구를 쓰면 될까요?' })).toBeVisible();
+  await about.getByRole('link', { name: '사진 용량, 화질을 지키면서 줄이는 순서' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('사진 용량, 화질을 지키면서 줄이는 순서');
+  await page.getByRole('link', { name: '이미지 용량 줄이기' }).first().click();
+  await expect(page).toHaveURL(/image\/compress\/$/);
+});
+
+test('개인정보처리방침은 광고 쿠키와 맞춤 광고를 끄는 곳을 알린다', async ({ page }) => {
+  await page.goto('./privacy/');
+  await expect(page.getByRole('link', { name: 'Google 광고 설정' })).toHaveAttribute('href', 'https://adssettings.google.com/');
+  await expect(page.locator('.guide')).toContainText('제3자 광고 사업자');
+});

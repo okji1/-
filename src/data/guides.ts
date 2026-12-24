@@ -11,7 +11,14 @@ export const guides = (await getCollection('guides'))
     });
     return { id: doc.id, path: `/guide/${doc.id}/`, data: doc.data, tools: linked, doc };
   });
+/** 가이드 목록의 묶음. 순서대로 보여 준다. */
+const topics = [
+  ['pay', '일과 급여'], ['photo', '사진과 파일'], ['money', '예금과 대출'], ['life', '생활 계산'], ['writing', '글과 QR 코드'], ['site', '인슈위브 활용'],
+] as const;
+export const guideTopics = topics.map(([id, name]) => ({ id, name, guides: guides.filter((g) => g.data.topic === id) })).filter((t) => t.guides.length > 0);
+
 export type Guide = (typeof guides)[number];
 
 export const guidesFor = (id: string) => guides.filter((guide) => guide.data.tools.includes(id));
+export const guidesIn = (category: string) => guides.filter((guide) => guide.data.topic !== 'site' && guide.tools.some((tool) => tool.category === category));
 export const renderGuide = (guide: Guide) => render(guide.doc);

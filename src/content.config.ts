@@ -8,12 +8,15 @@ export const collections = {
     schema: z.object({
       title: z.string().max(60),
       description: z.string().min(30).max(160),
+      topic: z.enum(['pay', 'photo', 'money', 'life', 'writing', 'site']),
       order: z.number(),
       reviewed: z.coerce.date(),
       /** 글과 이어지는 도구 ID */
       tools: z.array(z.string()),
     }),
   }),
+  /** 카테고리 페이지의 도구 목록 아래에 붙는 설명. 파일 이름은 카테고리 ID */
+  categories: defineCollection({ loader: glob({ pattern: '*.md', base: './src/content/categories' }) }),
   tools: defineCollection({
     loader: glob({ pattern: '*.md', base: './src/content/tools' }),
     schema: z.object({
