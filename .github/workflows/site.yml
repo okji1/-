@@ -65,7 +65,13 @@ jobs:
             exit 0
           fi
           umask 077
-          printf '%s\n' "$DEPLOY_SSH_KEY" | tr -d '\r' > "$RUNNER_TEMP/deploy.key"
+          # 붙여넣다 줄이 합쳐지거나 공백이 섞여도 읽도록 키를 표준 모양으로 다시 쓴다.
+          body=$(printf '%s' "$DEPLOY_SSH_KEY" | tr -d '[:space:]' | sed -n 's/.*-----BEGINOPENSSHPRIVATEKEY-----\(.*\)-----ENDOPENSSHPRIVATEKEY-----.*/\1/p')
+          { echo '-----BEGIN OPENSSH PRIVATE KEY-----'; printf '%s\n' "$body" | fold -w 70; echo '-----END OPENSSH PRIVATE KEY-----'; } > "$RUNNER_TEMP/deploy.key"
+          if ! ssh-keygen -y -P '' -f "$RUNNER_TEMP/deploy.key" > /dev/null 2>&1; then
+            echo "::error::DEPLOY_SSH_KEY가 올바른 키가 아닙니다. insuweave-github-deploy.key의 BEGIN 줄부터 END 줄까지 전부 다시 붙여 넣으세요."
+            exit 1
+          fi
           echo "ready=true" >> "$GITHUB_OUTPUT"
       - if: steps.key.outputs.ready == 'true'
         uses: actions/checkout@v7
