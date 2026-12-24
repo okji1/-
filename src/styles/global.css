@@ -195,7 +195,22 @@ input::placeholder, textarea::placeholder { color: var(--muted); opacity: .85; }
 
 .week { display: block; }
 .week .notice { margin-bottom: 12px; }
-.week-guide { display: flex; align-items: center; min-height: 44px; margin: -8px 0 4px; font-size: 14px; color: var(--muted); }
+.week-guide { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; margin: -4px 0 10px; font-size: 14px; color: var(--muted); }
+.week-guide .btn { margin: 0; }
+.paste textarea { width: 100%; margin-top: 12px; padding: 12px; border: 1px solid var(--field); border-radius: 10px; background: var(--surface); color: var(--text); font: 16px/1.5 ui-monospace, Consolas, monospace; white-space: pre; tab-size: 8; }
+.paste .hint { margin-top: 8px; }
+.paste-summary { margin-top: 10px; font-weight: 600; }
+.paste .actions { position: sticky; bottom: -24px; margin: 12px -24px -24px; padding: 12px 24px 24px; background: var(--surface); }
+.paste-lines { margin-top: 6px; border-top: 1px solid var(--line); }
+.paste-lines li { display: grid; grid-template-columns: 24px 1fr auto; gap: 0 8px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.paste-lines [data-kind='error'] { grid-template-columns: auto 1fr; }
+.paste-lines [data-kind='off'] { color: var(--muted); }
+.paste-lines small { display: inline-block; margin-left: 6px; font-size: 14px; color: var(--muted); }
+.paste-lines .raw { overflow: hidden; color: var(--muted); text-overflow: ellipsis; white-space: pre; }
+.paste-lines .field-error { grid-column: 1 / -1; margin: 0; }
+.paste-notes { margin-top: 10px; font-size: 14px; color: var(--muted); }
+.switch-note:not(:empty) { margin-top: 10px; padding: 10px 14px; border-radius: 10px; background: var(--tint); font-size: 14px; }
+.switch-note .btn { display: flex; }
 .undo { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 4px; font-size: 14px; color: var(--muted); }
 .week-row .undo { justify-self: end; }
 .week-head, .week-row { display: grid; grid-template-columns: 24px minmax(0, 1fr) minmax(0, 1fr) minmax(0, .8fr) 82px 80px 44px; align-items: center; gap: 8px; }

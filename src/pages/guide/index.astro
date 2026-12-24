@@ -6,9 +6,10 @@ import { siteName, url } from '../../lib/site';
 <Base title={`가이드 – ${siteName}`} description="주휴수당과 퇴직금, 대출 이자, 사진 용량, 아파트 평수처럼 생활에서 자주 헷갈리는 계산을 예시와 표로 쉽게 풀어 설명합니다." path="/guide/">
   <nav class="trail" aria-label="현재 위치"><a href={url('/')}>홈</a><span aria-hidden="true">/</span><span aria-current="page">가이드</span></nav>
   <div class="page-head"><h1>가이드</h1><p>계산기만으로 알기 어려운 조건과 예외를 풀어 설명해요.</p></div>
-  {guideTopics.map((topic) => (
-    <section class="tool-group">
-      <div class="section-head"><h2>{topic.name}</h2></div>
+  <nav class="tabs" id="topics" aria-label="주제 바로 가기">{guideTopics.map((topic) => <a href={`#${topic.id}`}>{topic.name}</a>)}</nav>
+  {guideTopics.map((topic, i) => (
+    <section id={topic.id} class="tool-group">
+      <div class="section-head"><h2>{topic.name}</h2>{i > 0 && <a class="to-top" href="#topics">주제 고르기</a>}</div>
       <ul class="rows">{topic.guides.map((g) => <li><a href={url(g.path)}><strong>{g.data.title}</strong><span>{g.data.description}</span></a></li>)}</ul>
     </section>
   ))}

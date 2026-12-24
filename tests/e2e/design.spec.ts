@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 /** 도구 찾기 → 입력 → 결과 확인의 빠르기와 표시를 지키는 검사. */
 import { expect, test, type Page } from '@playwright/test';
 import { PNG } from 'pngjs';
@@ -215,4 +216,91 @@ test('가이드 첫 화면에서 계산기로 바로 간다', async ({ page }) =
   await expect(page.locator('.guide').getByRole('link', { name: '시간 소수 변환기' })).toHaveAttribute('href', /time\/decimal/);
   await start.click();
   await expect(page).toHaveURL(/\/time\/weekly\/$/);
+});
+
+const TABLE = ['요일\t출근\t퇴근\t휴게(분)', '월\t09:00\t18:00\t60', '화\t09:00\t18:00\t60', '수\t9시쯤\t18:00\t60', '금\t22:00\t06:00\t30'].join('\n');
+
+test('주간표: 엑셀에서 붙여넣은 줄을 확인하고 한 번에 반영하고 되돌린다', async ({ page }) => {
+  await page.goto('./time/weekly/');
+  await page.locator('[name="mon-start"]').fill('08:00');
+  await page.getByRole('button', { name: '엑셀에서 붙여넣기' }).click();
+  const dialog = page.getByRole('dialog', { name: '엑셀에서 붙여넣기' });
+  await expect(dialog.getByRole('button', { name: '반영하기' })).toBeDisabled();
+  await dialog.getByLabel('붙여넣을 근무표').fill(TABLE);
+  await expect(dialog.getByRole('status')).toHaveText('3일을 읽었어요. 1줄은 확인이 필요해요.');
+  await expect(dialog.getByText('4번째 줄')).toBeVisible();
+  await expect(dialog.getByText('출근 시각을 읽지 못했어요')).toBeVisible();
+  await expect(dialog.getByText('1줄은 다음 날 퇴근으로 봤어요')).toBeVisible();
+  await expect(dialog.getByText('월요일에 적어 둔 근무는')).toBeVisible();
+  await dialog.getByLabel('붙여넣을 근무표').fill(TABLE.replace('9시쯤', '9시'));
+  await dialog.getByRole('button', { name: '4일 반영하기' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByTestId('value')).toHaveText('31시간 30분');
+  await expect(page.locator('[name="fri-next"]')).toBeChecked();
+  await page.locator('[data-undo]').click();
+  await expect(page.locator('[name="mon-start"]')).toHaveValue('08:00');
+  await expect(page.locator('[name="tue-start"]')).toHaveCount(0);
+});
+
+test('주간표: 붙여넣기를 취소하면 그대로이고, 칸에 표를 붙여넣어도 그 요일부터 읽는다', async ({ page }) => {
+  await page.goto('./time/weekly/');
+  await page.locator('[data-add="wed"]').click();
+  await page.locator('[name="wed-start"]').evaluate((el) => {
+    const data = new DataTransfer();
+    data.setData('text/plain', '09:00\t18:00\t60\n10:00\t15:00\t0\n');
+    el.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+  });
+  const dialog = page.getByRole('dialog', { name: '엑셀에서 붙여넣기' });
+  await expect(dialog.getByText('수요일부터 차례로 넣어요')).toBeVisible();
+  await dialog.getByRole('button', { name: '취소' }).click();
+  await expect(page.locator('[name="wed-start"]')).toHaveValue('');
+  await expect(page.getByTestId('value')).toBeHidden();
+});
+
+test('주간표: CSV를 내려받아 다시 붙여넣으면 같은 합계가 나온다', async ({ page }) => {
+  await page.goto('./time/weekly/');
+  await expect(page.getByRole('link', { name: 'CSV로 저장' })).toHaveCount(0);
+  await page.getByRole('button', { name: '예시 불러오기' }).click();
+  const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('link', { name: 'CSV로 저장' }).click()]);
+  expect(file.suggestedFilename()).toMatch(/^주간근무표-\d{4}-\d{2}-\d{2}\.csv$/);
+  const csv = readFileSync((await file.path())!, 'utf8');
+  expect(csv).toContain('금,22:00,06:00,Y,30,450,7.5\r\n합계,,,,270,2370,39.5');
+  await page.getByRole('button', { name: '초기화' }).click();
+  await page.locator('[data-paste]').click();
+  await page.getByLabel('붙여넣을 근무표').fill(csv);
+  await page.locator('[data-apply]').click();
+  await expect(page.getByTestId('value')).toHaveText('39시간 30분');
+});
+
+test('실수령액: 기준마다 금액 예시가 다르고, 바꾸면 넣어 둔 금액을 어떻게 읽는지 알린다', async ({ page }) => {
+  await page.goto('./pay/net-salary/');
+  const amount = page.locator('[name="amount"]');
+  await expect(amount).toHaveAttribute('placeholder', '예: 36,000,000');
+  await page.getByRole('radio', { name: '월급' }).check();
+  await expect(amount).toHaveAttribute('placeholder', '예: 3,000,000');
+  await expect(page.getByText('넣어 둔')).toHaveCount(0);
+  await page.getByRole('radio', { name: '연봉' }).check();
+  await amount.fill('36000000');
+  await expect(page.getByTestId('value')).toHaveText('2,665,440원');
+  await page.getByRole('radio', { name: '월급' }).check();
+  await expect(page.getByText('넣어 둔 36,000,000원을 이제 월급으로 계산해요.')).toBeVisible();
+  await page.getByRole('button', { name: '월급 3,000,000원으로 바꾸기' }).click();
+  await expect(amount).toHaveValue('3,000,000');
+  await expect(amount).toBeFocused();
+  await expect(page.getByTestId('value')).toHaveText('2,665,440원');
+  await expect(page.getByText('넣어 둔')).toHaveCount(0);
+});
+
+test('홈 추천은 서로 다른 분류이고, 가이드 목록은 첫 화면에서 주제로 이동한다', async ({ page }) => {
+  await page.goto('./');
+  const first = page.locator('section', { has: page.getByRole('heading', { name: '바로 쓰는 도구' }) }).locator('.cards h3, .cards strong, .cards a');
+  await expect(first.filter({ hasText: '주간 근무시간 계산기' }).first()).toBeVisible();
+  await expect(first.filter({ hasText: '글자수 세기' }).first()).toBeVisible();
+  await expect(first.filter({ hasText: '이미지 용량 줄이기' }).first()).toBeVisible();
+  await page.goto('./guide/');
+  const topics = page.getByRole('navigation', { name: '주제 바로 가기' });
+  await expect(topics.getByRole('link')).toHaveCount(6);
+  await expect(topics.getByRole('link', { name: '인슈위브 활용' })).toBeInViewport();
+  await topics.getByRole('link', { name: '생활 계산' }).click();
+  await expect(page.getByRole('heading', { name: '생활 계산' })).toBeInViewport();
 });

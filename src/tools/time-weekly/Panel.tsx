@@ -1,11 +1,14 @@
 import { navigate } from 'astro:transitions/client';
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { Result, type Outcome } from '../../components/Result';
-import { FieldError, useCompletion, useConfirm, useHydrated } from '../../components/ui';
+import { BlobDownload, FieldError, useCompletion, useConfirm, useHydrated } from '../../components/ui';
 import { decimalHours, formatShort, parseClock, tidyClock, typeClock } from '../../lib/clock';
+import { todayInSeoul } from '../../lib/date';
 import { giveHours, takeShift } from '../../lib/handoff';
 import { url } from '../../lib/site';
 import { calculate, DAYS, detail, type Day, type Shift, type WeeklyDetail } from './calculate';
+import { NAMES, toCsv, type PastedLine } from './paste';
+import { PasteDialog, type PasteDraft } from './PasteDialog';
 
 interface Row {
   open: boolean;
@@ -16,7 +19,6 @@ interface Row {
 }
 type Rows = Record<Day, Row>;
 
-const NAMES: Record<Day, string> = { mon: '월', tue: '화', wed: '수', thu: '목', fri: '금', sat: '토', sun: '일' };
 const blankRow = (open = false): Row => ({ open, start: '', end: '', nextDay: false, rest: '' });
 const makeRows = (fill: Partial<Rows> = {}): Rows =>
   Object.fromEntries(DAYS.map((day) => [day, fill[day] ?? blankRow(day === 'mon')])) as Rows;
@@ -64,6 +66,7 @@ export default function Panel() {
   /** 방금 한 일을 되돌릴 근무표. 안내는 그 일을 한 자리에 보인다. */
   const [undo, setUndo] = useState<{ at: Day | 'top'; rows: Rows; text: string } | null>(null);
   const [moved, setMoved] = useState<Day | null>(null);
+  const [paste, setPaste] = useState<PasteDraft | null>(null);
   const [dialog, ask] = useConfirm();
   const ready = useHydrated();
   const form = useRef<HTMLFormElement>(null);
@@ -87,10 +90,20 @@ export default function Panel() {
       : problem
         ? { status: 'error', message: `${NAMES[problem.day]}요일: ${problem.message}` }
         : { status: 'blank' };
+  const csv = useMemo(() => {
+    const text = toCsv(toInput(rows).days);
+    return text === null ? null : new Blob([text], { type: 'text/csv;charset=utf-8' });
+  }, [rows]);
   useCompletion('time-weekly', edited && outcome.status === 'ok');
 
   const focus = (day: Day, field = 'start') =>
     requestAnimationFrame(() => form.current?.querySelector<HTMLElement>(`[name="${day}-${field}"]`)?.focus());
+
+  /** 되돌리기로 초점을 옮긴다. 그사이 다른 칸에 쓰기 시작했다면 빼앗지 않는다. */
+  const focusUndo = () =>
+    requestAnimationFrame(() => {
+      if (!document.activeElement?.matches('input')) form.current?.querySelector<HTMLElement>('[data-undo]')?.focus({ preventScroll: true });
+    });
 
   // 시간 차이 계산기에서 넘어온 근무를 월요일에 놓는다.
   useEffect(() => {
@@ -116,7 +129,7 @@ export default function Panel() {
     setEdited(true);
     setUndo({ at: 'mon', rows, text: '화~금요일에 복사했어요.' });
     setRows((old) => ({ ...old, ...Object.fromEntries(targets.map((day) => [day, { ...old.mon }])) }));
-    requestAnimationFrame(() => form.current?.querySelector<HTMLElement>('[data-undo]')?.focus({ preventScroll: true }));
+    focusUndo();
   }
   async function moveTo(day: Day) {
     if (!moved || day === moved) return;
@@ -154,6 +167,27 @@ export default function Panel() {
         <button type="button" className="link" data-undo onClick={restore}>되돌리기</button>
       </span>
     );
+  function applyPaste(lines: PastedLine[]) {
+    const next: Partial<Rows> = {};
+    for (const l of lines) {
+      if (l.kind === 'off') next[l.day] = blankRow(l.day === 'mon');
+      if (l.kind === 'shift') next[l.day] = shift(l.shift.start, l.shift.end, l.shift.nextDay, l.shift.breakMinutes ? String(l.shift.breakMinutes) : '');
+    }
+    setUndo({ at: 'top', rows, text: `${lines.filter((l) => l.kind === 'shift').length}일 근무를 넣었어요.` });
+    setRows((old) => ({ ...old, ...next }));
+    setLeft({});
+    setMoved(null);
+    setEdited(true);
+    focusUndo();
+  }
+  /** 표를 요일 칸에 바로 붙여넣어도 확인 창을 거쳐 여러 칸에 나눠 넣는다. */
+  function pasteTable(e: React.ClipboardEvent) {
+    const text = e.clipboardData.getData('text/plain');
+    if (!/[\t\n]/.test(text.trim())) return;
+    e.preventDefault();
+    const day = (e.target as HTMLInputElement).name?.slice(0, 3) as Day;
+    setPaste({ text, from: Math.max(0, DAYS.indexOf(day)) });
+  }
   async function loadExample() {
     if (anyFilled && !(await ask('지금 입력한 근무표를 예시로 바꿀까요?'))) return;
     start(EXAMPLE(), '예시로 바꿨어요.');
@@ -169,9 +203,12 @@ export default function Panel() {
             {dirty && <button type="button" className="link" onClick={() => { start(makeRows(), '모두 지웠어요.'); focus('mon'); }}>초기화</button>}
           </div>
         </div>
-        <p className="week-guide">{undoNote('top') || '월요일 출근부터 넣어 보세요. 0900처럼 써도 돼요.'}</p>
+        <div className="week-guide">
+          <p>{undoNote('top') || '0900처럼 숫자만 써도 돼요.'}</p>
+          <button type="button" className="btn small" data-paste disabled={!ready} onClick={() => setPaste({ text: '', from: 0 })}>엑셀에서 붙여넣기</button>
+        </div>
         <p className="sr-only" role="status">{undo && `${undo.at === 'top' || undo.at === 'mon' ? '' : `${NAMES[undo.at]}요일을 `}${undo.text}`}</p>
-        <fieldset className="fields week" disabled={!ready}>
+        <fieldset className="fields week" disabled={!ready} onPaste={pasteTable}>
           <legend className="sr-only">요일별 출근, 퇴근, 휴게시간</legend>
           {moved && (
             <label className="notice">
@@ -248,11 +285,13 @@ export default function Panel() {
           })}
         </fieldset>
       </form>
-      <Result id="time-weekly" label="주간 합계" outcome={outcome} showError={showError} prompt="출근과 퇴근 시각을 넣으면 합계가 바로 나와요." actions={
+      <Result id="time-weekly" label="주간 합계" outcome={outcome} showError={showError} prompt="출근과 퇴근 시각을 넣으면 합계가 바로 나와요." actions={<>
         <button type="button" className="btn wide handoff" disabled={!('minutes' in result) || result.minutes === 0} onClick={() => { if ('minutes' in result) giveHours(result.minutes); void navigate(url('/pay/weekly-allowance/')); }}>
           주휴수당 계산하기
         </button>
-      } />
+        {csv && <BlobDownload plain blob={csv} name={`주간근무표-${todayInSeoul()}.csv`}>CSV로 저장 (엑셀용)</BlobDownload>}
+      </>} />
+      <PasteDialog draft={paste} used={DAYS.filter((day) => filled(rows[day]))} onText={(text) => setPaste((old) => old && { ...old, text })} onClose={() => setPaste(null)} onApply={applyPaste} />
       {dialog}
     </div>
   );

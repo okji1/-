@@ -14,7 +14,9 @@ export interface Field {
   type: 'clock' | 'duration' | 'hms' | 'number' | 'won' | 'text' | 'password' | 'date' | 'textarea' | 'select' | 'segment' | 'check';
   hint?: string | ((values: Values) => string);
   unit?: string;
-  placeholder?: string;
+  placeholder?: string | ((values: Values) => string);
+  /** 고른 값을 바꿨을 때, 이미 넣은 다른 값이 어떻게 되는지 알리고 바꿀 방법을 준다. (segment) */
+  onSwitch?: (values: Values) => { text: string; action: { label: string; patch: Values; focus: string } } | null;
   options?: readonly (readonly [value: string, label: string])[];
   rows?: number;
   half?: boolean;
@@ -72,6 +74,7 @@ export function FormTool({ id, title, resultLabel, fields, initial = {}, example
   const [edited, setEdited] = useState(false);
   const [settled, setSettled] = useState<{ values: Values; outcome: Outcome } | null>(null);
   const [busy, setBusy] = useState<Values | null>(null);
+  const [switched, setSwitched] = useState('');
   const [moreOpen, setMoreOpen] = useState(false);
   const [dialog, ask] = useConfirm();
   const form = useRef<HTMLFormElement>(null);
@@ -114,10 +117,12 @@ export function FormTool({ id, title, resultLabel, fields, initial = {}, example
 
   const change = (name: string, value: string) => {
     setEdited(true);
+    setSwitched(fields.find((f) => f.name === name)?.onSwitch ? name : '');
     setValues((old) => ({ ...old, [name]: value }));
   };
   const applyPatch = (patch: Values) => {
     setEdited(true);
+    setSwitched('');
     setValues((old) => ({ ...old, ...patch }));
   };
   const focusFirst = () => form.current?.querySelector<HTMLElement>('input, textarea, select')?.focus();
@@ -140,11 +145,13 @@ export function FormTool({ id, title, resultLabel, fields, initial = {}, example
   }
   async function loadExample() {
     if (hasInput && !(await ask('지금 입력한 값을 예시로 바꿀까요?'))) return;
+    setSwitched('');
     setValues({ ...empty, ...example });
     setTouched({});
     setEdited(false);
   }
   function reset() {
+    setSwitched('');
     setValues({ ...empty });
     setTouched({});
     setEdited(false);
@@ -183,6 +190,7 @@ export function FormTool({ id, title, resultLabel, fields, initial = {}, example
       </FieldError>
     );
     const label = read(f.label, values);
+    const placeholder = f.placeholder && read(f.placeholder, values);
     const hint = f.hint && <p className="hint" id={`${inputId}-hint`}>{read(f.hint, values)}</p>;
 
     if (f.type === 'check')
@@ -196,6 +204,7 @@ export function FormTool({ id, title, resultLabel, fields, initial = {}, example
           {error}
         </div>
       );
+    const note = switched === f.name ? f.onSwitch?.(values) : null;
     if (f.type === 'segment')
       return (
         <fieldset className="field segment" key={f.name} aria-describedby={describedBy}>
@@ -210,11 +219,21 @@ export function FormTool({ id, title, resultLabel, fields, initial = {}, example
           </div>
           {hint}
           {error}
+          {f.onSwitch && (
+            <p role="status" className="switch-note">
+              {note && (
+                <>
+                  {note.text}
+                  <button type="button" className="btn small" onClick={() => { applyPatch(note.action.patch); form.current?.querySelector<HTMLElement>(`[name="${note.action.focus}"]`)?.focus(); }}>{note.action.label}</button>
+                </>
+              )}
+            </p>
+          )}
         </fieldset>
       );
 
     let control: ReactNode;
-    if (f.type === 'textarea') control = <textarea {...common} rows={f.rows ?? 8} placeholder={f.placeholder} spellCheck={false} onChange={onChange} />;
+    if (f.type === 'textarea') control = <textarea {...common} rows={f.rows ?? 8} placeholder={placeholder} spellCheck={false} onChange={onChange} />;
     else if (f.type === 'select')
       control = (
         <select {...common} onChange={onChange}>
@@ -222,7 +241,7 @@ export function FormTool({ id, title, resultLabel, fields, initial = {}, example
         </select>
       );
     else if (f.type === 'password') control = <PasswordInput {...common} onChange={onChange} />;
-    else if (f.type === 'won') control = <WonInput {...common} placeholder={f.placeholder && groupWon(f.placeholder)} onValue={(raw) => change(f.name, raw)} />;
+    else if (f.type === 'won') control = <WonInput {...common} placeholder={placeholder && `예: ${groupWon(placeholder)}`} onValue={(raw) => change(f.name, raw)} />;
     else {
       const numeric = f.type === 'clock' || f.type === 'duration' || f.type === 'hms';
       control = (
@@ -230,7 +249,7 @@ export function FormTool({ id, title, resultLabel, fields, initial = {}, example
           {...common}
           type={f.type === 'date' ? 'date' : 'text'}
           inputMode={numeric ? 'numeric' : f.type === 'number' ? 'decimal' : undefined}
-          placeholder={f.placeholder}
+          placeholder={placeholder}
           spellCheck={false}
           autoCapitalize="off"
           {...(f.type === 'date' ? { min: '1900-01-01', max: '2100-12-31' } : {})}

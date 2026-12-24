@@ -6,7 +6,8 @@ import { activeCategories, searchItems, tools } from '../data/tools';
 import { guideTopics } from '../data/guides';
 import { siteName, url } from '../lib/site';
 
-const first = tools.slice(0, 3);
+// 어떤 종류의 도구가 있는지 한눈에 보이도록 서로 다른 분류에서 하나씩 고른다. 방문 기록이 쌓이면 다시 정한다.
+const first = ['time-weekly', 'text-count', 'image-compress'].map((id) => tools.find((t) => t.id === id)!);
 const compact = tools.map((t) => [t.id, t.name, url(t.path), t.badge]);
 const description = '근무시간 합산, 날짜 계산, 글자수 세기처럼 자주 쓰는 계산기와 온라인 도구를 로그인 없이 바로 쓰세요. 입력한 값은 기기 밖으로 나가지 않습니다.';
 const jsonLd = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: siteName, url: new URL(url('/'), Astro.site).href, inLanguage: 'ko' }];
