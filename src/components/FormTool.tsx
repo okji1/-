@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
-import { tidyClock, tidyDuration, typeClock } from '../lib/clock';
+import { tidyClock, tidyDuration, tidyHms, typeClock } from '../lib/clock';
 import { Result, type Outcome } from './Result';
 import { FieldError, useCompletion, useConfirm, useHydrated } from './ui';
 
@@ -38,7 +38,7 @@ const PENDING: Outcome = { status: 'pending' };
 const failed: Outcome = { status: 'error', message: '이 브라우저에서 처리하지 못했어요. 입력을 줄이거나 다른 브라우저에서 시도해 주세요.' };
 
 const tidy = (type: Field['type'], value: string) =>
-  type === 'clock' ? tidyClock(value) : type === 'duration' ? tidyDuration(value) : value;
+  type === 'clock' ? tidyClock(value) : type === 'duration' ? tidyDuration(value) : type === 'hms' ? tidyHms(value) : value;
 
 export function FormTool({ id, title, resultLabel, fields, initial = {}, example, compute, manual, resultActions, children }: Props) {
   const empty = useMemo(() => ({ ...Object.fromEntries(fields.map((f) => [f.name, ''])), ...initial }) as Values, []);

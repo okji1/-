@@ -3,9 +3,59 @@
 import TimeDifference from '../tools/time-difference/Panel';
 import TimeSum from '../tools/time-sum/Panel';
 import TimeWeekly from '../tools/time-weekly/Panel';
+import TimeShift from '../tools/time-shift/Panel';
+import TimeOffset from '../tools/time-offset/Panel';
+import TimeSpeed from '../tools/time-speed/Panel';
+import TimeDecimal from '../tools/time-decimal/Panel';
+import TimeDays from '../tools/time-days/Panel';
+import TimeDateOffset from '../tools/time-date-offset/Panel';
+import TimeDday from '../tools/time-dday/Panel';
+import TimeAge from '../tools/time-age/Panel';
+import TimeWeekdays from '../tools/time-weekdays/Panel';
+import MathPercent from '../tools/math-percent/Panel';
+import MathDiscount from '../tools/math-discount/Panel';
+import MathSplit from '../tools/math-split/Panel';
+import MathArea from '../tools/math-area/Panel';
+import MathUnitPrice from '../tools/math-unit-price/Panel';
+import MathAverage from '../tools/math-average/Panel';
+import MathRatio from '../tools/math-ratio/Panel';
+import MathFuel from '../tools/math-fuel/Panel';
+import TextCount from '../tools/text-count/Panel';
+import TextSpaces from '../tools/text-spaces/Panel';
+import TextUnique from '../tools/text-unique/Panel';
+import TextSort from '../tools/text-sort/Panel';
+import TextReplace from '../tools/text-replace/Panel';
+import TextLines from '../tools/text-lines/Panel';
+import TextDiff from '../tools/text-diff/Panel';
+import TextCase from '../tools/text-case/Panel';
 interface Props { id: string }
 const { id } = Astro.props;
 ---
 {id === 'time-difference' && <TimeDifference client:load />}
 {id === 'time-sum' && <TimeSum client:load />}
 {id === 'time-weekly' && <TimeWeekly client:load />}
+{id === 'time-shift' && <TimeShift client:load />}
+{id === 'time-offset' && <TimeOffset client:load />}
+{id === 'time-speed' && <TimeSpeed client:load />}
+{id === 'time-decimal' && <TimeDecimal client:load />}
+{id === 'time-days' && <TimeDays client:load />}
+{id === 'time-date-offset' && <TimeDateOffset client:load />}
+{id === 'time-dday' && <TimeDday client:load />}
+{id === 'time-age' && <TimeAge client:load />}
+{id === 'time-weekdays' && <TimeWeekdays client:load />}
+{id === 'math-percent' && <MathPercent client:load />}
+{id === 'math-discount' && <MathDiscount client:load />}
+{id === 'math-split' && <MathSplit client:load />}
+{id === 'math-area' && <MathArea client:load />}
+{id === 'math-unit-price' && <MathUnitPrice client:load />}
+{id === 'math-average' && <MathAverage client:load />}
+{id === 'math-ratio' && <MathRatio client:load />}
+{id === 'math-fuel' && <MathFuel client:load />}
+{id === 'text-count' && <TextCount client:load />}
+{id === 'text-spaces' && <TextSpaces client:load />}
+{id === 'text-unique' && <TextUnique client:load />}
+{id === 'text-sort' && <TextSort client:load />}
+{id === 'text-replace' && <TextReplace client:load />}
+{id === 'text-lines' && <TextLines client:load />}
+{id === 'text-diff' && <TextDiff client:load />}
+{id === 'text-case' && <TextCase client:load />}

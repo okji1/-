@@ -270,3 +270,15 @@ main > .related { margin-top: 0; }
   .panel-head .link { padding: 0 10px 0 0; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+
+.target-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px; align-items: center; gap: 8px; margin-bottom: 10px; }
+.target-row .field-error { grid-column: 1 / -1; margin: 0; }
+.workbench + .panel { margin-bottom: 32px; }
+.diff ol { max-height: 560px; margin: 14px 0 0; padding: 0; overflow: auto; list-style: none; border: 1px solid var(--line); border-radius: 10px; }
+.diff li { display: flex; gap: 8px; padding: 3px 12px; }
+.diff .mark { flex: none; width: 14px; font-weight: 700; }
+.diff code { font-family: ui-monospace, Consolas, monospace; font-size: 14px; white-space: pre-wrap; word-break: break-all; }
+.diff .removed { background: var(--error-tint); color: var(--error); }
+.diff .added { background: var(--added-tint); color: var(--added); }
+:root { --added: #146c36; --added-tint: #e7f7ec; }
+:root[data-theme='dark'] { --added: #9ce0b1; --added-tint: #17392a; }

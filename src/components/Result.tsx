@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { track } from '../lib/analytics';
+import type { Fail } from '../lib/fail';
 
 export type Outcome<P = Record<string, string>> =
   | { status: 'blank' | 'pending' }
@@ -18,6 +19,15 @@ export type Outcome<P = Record<string, string>> =
       visual?: ReactNode;
       below?: ReactNode;
     };
+
+/** 계산 함수의 실패를 화면 상태로 바꾼다. 아직 쓰는 중일 수 있는 오류는 칸을 떠난 뒤에 보인다. */
+export const failure = (r: Fail, action?: { label: string; patch: Record<string, string> }): Outcome => ({
+  status: 'error',
+  message: r.message,
+  field: r.field,
+  soft: ['EMPTY', 'INCOMPLETE', 'FORMAT', 'DATE'].includes(r.error),
+  action,
+});
 
 interface Props {
   id: string;

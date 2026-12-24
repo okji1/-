@@ -59,3 +59,22 @@ export function tidyDuration(raw: string): string {
   const text = raw.normalize('NFKC').trim();
   return /^\d{3,5}$/.test(text) ? `${Number(text.slice(0, -2))}:${text.slice(-2)}` : text;
 }
+
+/** H:MM:SS → 초. 형식이 다르면 null. */
+export function parseHms(text: string): number | null {
+  const m = /^(\d{1,3}):([0-5]\d):([0-5]\d)$/.exec(text);
+  return m ? Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3]) : null;
+}
+
+export function formatSeconds(total: number): string {
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  return [h && `${group(h)}시간`, m && `${m}분`, s && `${s}초`].filter(Boolean).join(' ') || '0초';
+}
+
+/** 13000 → 1:30:00 */
+export function tidyHms(raw: string): string {
+  const text = raw.normalize('NFKC').trim();
+  return /^\d{5,7}$/.test(text) ? `${Number(text.slice(0, -4))}:${text.slice(-4, -2)}:${text.slice(-2)}` : text;
+}
