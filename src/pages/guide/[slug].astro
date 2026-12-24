@@ -1,0 +1,46 @@
+---
+import Base from '../../layouts/Base.astro';
+import ToolCard from '../../components/ToolCard.astro';
+import { guides, renderGuide } from '../../data/guides';
+import { siteName, url } from '../../lib/site';
+
+export const getStaticPaths = () => guides.map((guide) => ({ params: { slug: guide.id }, props: { guide } }));
+const { guide } = Astro.props;
+const { Content } = await renderGuide(guide);
+const { title, description, reviewed } = guide.data;
+const day = reviewed.toISOString().slice(0, 10);
+const absolute = (path: string) => new URL(url(path), Astro.site).href;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: siteName, item: absolute('/') },
+      { '@type': 'ListItem', position: 2, name: '가이드', item: absolute('/guide/') },
+      { '@type': 'ListItem', position: 3, name: title, item: absolute(guide.path) },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: title,
+    description,
+    dateModified: day,
+    inLanguage: 'ko',
+    mainEntityOfPage: absolute(guide.path),
+    author: { '@type': 'Organization', name: siteName, url: absolute('/') },
+  },
+];
+---
+<Base title={`${title} – ${siteName}`} description={description} path={guide.path} jsonLd={jsonLd}>
+  <nav class="trail" aria-label="현재 위치"><a href={url('/')}>홈</a><span aria-hidden="true">/</span><a href={url('/guide/')}>가이드</a><span aria-hidden="true">/</span><span aria-current="page">{title}</span></nav>
+  <article class="guide page">
+    <h1>{title}</h1>
+    <Content />
+    <p class="reviewed">내용 확인일 <time datetime={day}>{day}</time>. 일반적인 기준을 설명한 글이라 실제 계약과 사업장 규정에 따라 달라질 수 있어요.</p>
+  </article>
+  <section class="related" aria-labelledby="related-title">
+    <h2 id="related-title">바로 계산하기</h2>
+    <ul class="cards">{guide.tools.map((tool) => <ToolCard tool={tool} />)}</ul>
+  </section>
+</Base>

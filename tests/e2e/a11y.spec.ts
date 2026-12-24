@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test';
 import catalog from '../../src/data/catalog.json' with { type: 'json' };
 
 const axe = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
-const paths = ['/', '/tools/', '/favorites/', '/about/', '/privacy/', '/terms/', '/time/', ...catalog.map((tool) => tool.path)];
+const paths = ['/', '/tools/', '/favorites/', '/about/', '/privacy/', '/terms/', '/time/', '/guide/', '/guide/net-salary/', ...catalog.map((tool) => tool.path)];
 const parts = 4;
 
 for (const colorScheme of ['light', 'dark'] as const)

@@ -75,7 +75,8 @@ export default function Search({ items, onDialog = false }: { items: SearchItem[
               aria-selected={i === active}
               tabIndex={-1}
               href={url(item.path)}
-              onMouseEnter={() => setActive(i)}
+              // 멈춰 있는 마우스 아래에 목록이 떠도 선택이 바뀌지 않게, 실제로 움직였을 때만 따라간다.
+              onMouseMove={(e) => (e.movementX || e.movementY) && setActive(i)}
             >
               {item.name}
             </a>

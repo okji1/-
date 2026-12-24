@@ -1,8 +1,10 @@
+import { navigate } from 'astro:transitions/client';
 import { useEffect, useRef, useState } from 'react';
 import { Result, type Outcome } from '../../components/Result';
 import { FieldError, useCompletion, useConfirm, useHydrated } from '../../components/ui';
 import { decimalHours, formatShort, parseClock, tidyClock, typeClock } from '../../lib/clock';
-import { takeShift } from '../../lib/handoff';
+import { giveHours, takeShift } from '../../lib/handoff';
+import { url } from '../../lib/site';
 import { calculate, DAYS, detail, type Day, type Shift, type WeeklyDetail } from './calculate';
 
 interface Row {
@@ -234,7 +236,11 @@ export default function Panel() {
           </button>
         )}
       </form>
-      <Result id="time-weekly" label="주간 합계" outcome={outcome} showError={showError} />
+      <Result id="time-weekly" label="주간 합계" outcome={outcome} showError={showError} actions={
+        <button type="button" className="btn wide handoff" disabled={!('minutes' in result) || result.minutes === 0} onClick={() => { if ('minutes' in result) giveHours(result.minutes); void navigate(url('/pay/weekly-allowance/')); }}>
+          주휴수당 계산하기
+        </button>
+      } />
       {dialog}
     </div>
   );

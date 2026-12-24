@@ -5,13 +5,17 @@ import StarButton from '../components/StarButton.astro';
 import ToolCard from '../components/ToolCard.astro';
 import ToolPanel from '../components/ToolPanel.astro';
 import { activeCategories, relatedTo, renderDoc, type Tool } from '../data/tools';
-import { siteName, url } from '../lib/site';
+import { guidesFor } from '../data/guides';
+import { embedCode } from '../lib/embed';
+import { isSensitive, siteName, url } from '../lib/site';
 
 interface Props { tool: Tool }
 const { tool } = Astro.props;
 const category = activeCategories.find((c) => c.id === tool.category)!;
 const { Content } = await renderDoc(tool);
 const related = relatedTo(tool);
+const guides = guidesFor(tool.id);
+const canEmbed = !isSensitive(tool.id);
 const absolute = (path: string) => new URL(url(path), Astro.site).href;
 const reviewed = tool.reviewed.toISOString().slice(0, 10);
 
@@ -48,10 +52,24 @@ const jsonLd = [
     <h1>{tool.name}</h1>
     <StarButton id={tool.id} name={tool.name} />
     <button type="button" class="link" data-share={tool.name}>공유</button>
+    {canEmbed && <button type="button" class="link" data-open-embed>퍼가기</button>}
     <p>{tool.purpose}</p>
   </div>
   <noscript><p class="notice">계산하려면 브라우저 설정에서 JavaScript를 켜 주세요. 아래 공식과 예시는 그대로 볼 수 있어요.</p></noscript>
   <ToolPanel id={tool.id} />
+  {canEmbed && (
+    <p class="embed-credit"><a href={absolute(tool.path)}>{siteName}에서 크게 보기</a></p>
+    <dialog id="embed-dialog" aria-labelledby="embed-title">
+      <h2 id="embed-title">블로그에 퍼가기</h2>
+      <p>아래 코드를 글의 HTML 편집 화면에 붙여 넣으세요. 무료로 쓸 수 있고, 출처 링크는 남겨 주세요.</p>
+      <textarea readonly rows="7" aria-label="퍼가기 코드">{embedCode(tool.name, absolute(tool.path))}</textarea>
+      <div class="actions">
+        <a href={url('/guide/embed/')}>자세한 방법</a>
+        <button type="button" class="btn" data-close-embed>닫기</button>
+        <button type="button" class="btn primary" data-copy-embed>코드 복사</button>
+      </div>
+    </dialog>
+  )}
   <section class="related" aria-labelledby="related-title">
     <h2 id="related-title">함께 쓰는 도구</h2>
     <ul class="cards two">{related.map((item) => <ToolCard tool={item} from={tool.id} />)}</ul>
@@ -61,6 +79,10 @@ const jsonLd = [
     <Content />
     <h2>자주 묻는 질문</h2>
     {tool.faq.map(({ q, a }) => <details><summary>{q}</summary><p>{a}</p></details>)}
+    {guides.length > 0 && (
+      <h2>관련 가이드</h2>
+      <ul>{guides.map((guide) => <li><a href={url(guide.path)}>{guide.data.title}</a></li>)}</ul>
+    )}
     <p class="reviewed">내용 확인일 <time datetime={reviewed}>{reviewed}</time></p>
   </article>
   <AdSlot tool={tool.id} position="after-faq" />

@@ -10,4 +10,5 @@ export const badges: Record<string, string> = {
   'dev-url': '%20', 'dev-base64': 'b64', 'dev-unix': 'unix', 'dev-base': '0xFF', 'dev-color': '#RGB',
   'random-pick': '당첨', 'random-teams': '팀', 'random-number': '1–45', 'random-shuffle': '순서', 'qr-link': 'https',
   'qr-wifi': 'Wi-Fi', 'qr-memo': '메모', 'money-simple': '단리', 'money-compound': '복리', 'money-loan': '상환',
+  'pay-weekly-allowance': '주휴', 'pay-net-salary': '세후', 'pay-severance': '퇴직', 'pay-annual-leave': '15일', 'pay-overtime': '×1.5',
 };

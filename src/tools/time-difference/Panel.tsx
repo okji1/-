@@ -63,7 +63,7 @@ export default function Panel() {
       resultActions={(v, ok) => (
         <button
           type="button"
-          className="btn wide"
+          className="btn wide handoff"
           disabled={!ok}
           onClick={() => {
             giveShift(input(v));

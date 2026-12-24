@@ -1,6 +1,7 @@
 /** 모든 페이지가 함께 쓰는 얇은 스크립트: 즐겨찾기, 최근 사용, 테마, 검색 창, 공유, 동의. */
 import { track } from '../lib/analytics';
-import { config } from '../lib/site';
+import { isEmbedded } from '../lib/embed';
+import { config, url } from '../lib/site';
 import * as store from '../lib/storage';
 
 declare global {
@@ -59,6 +60,7 @@ function syncSaved() {
 const currentTool = () => document.querySelector<HTMLElement>('[data-tool]')?.dataset.tool;
 
 function startAds() {
+  if (isEmbedded()) return;
   const consent = store.getConsent();
   for (const slot of all('[data-ad]')) {
     if (consent && !consent.ads) {
@@ -87,10 +89,26 @@ function onPage() {
   applyTheme();
   syncSaved();
   const banner = document.querySelector<HTMLElement>('[data-consent]');
-  if (banner) banner.hidden = store.getConsent() !== null;
+  if (banner && !isEmbedded()) banner.hidden = store.getConsent() !== null;
+  // 퍼간 화면 안에서는 링크를 새 탭으로 연다.
+  if (isEmbedded()) for (const link of all<HTMLAnchorElement>('a[href]')) { link.target = '_blank'; link.rel = 'noopener'; }
   startAds();
   const tool = currentTool();
   if (tool) track('tool_view', tool);
+}
+
+async function copyEmbed() {
+  const code = document.querySelector<HTMLTextAreaElement>('#embed-dialog textarea');
+  if (!code) return;
+  try {
+    await navigator.clipboard.writeText(code.value);
+    document.querySelector<HTMLDialogElement>('#embed-dialog')?.close();
+    toast('퍼가기 코드를 복사했어요');
+  } catch {
+    // 복사가 막힌 브라우저에서는 직접 복사하도록 선택해 준다.
+    code.focus();
+    code.select();
+  }
 }
 
 async function share(button: HTMLElement) {
@@ -142,8 +160,15 @@ document.addEventListener('click', (event) => {
     toast('최근 사용 기록을 지웠어요');
   } else if (hit('[data-clear-all]')) {
     store.clearAll();
+    if ('caches' in window) void caches.keys().then((keys) => Promise.all(keys.filter((key) => key.startsWith('iw-')).map((key) => caches.delete(key)))).catch(() => {});
     applyTheme();
     toast('이 기기에 저장된 값을 모두 지웠어요');
+  } else if (hit('[data-open-embed]')) {
+    document.querySelector<HTMLDialogElement>('#embed-dialog')?.showModal();
+  } else if (hit('[data-close-embed]')) {
+    document.querySelector<HTMLDialogElement>('#embed-dialog')?.close();
+  } else if (hit('[data-copy-embed]')) {
+    void copyEmbed();
   } else if ((el = hit('[data-share]'))) {
     void share(el);
   } else if ((el = hit('[data-filter]'))) {
@@ -167,3 +192,7 @@ darkQuery.addEventListener('change', applyTheme);
 window.addEventListener('storage', () => { applyTheme(); syncSaved(); });
 document.addEventListener('astro:after-swap', () => { applyTheme(); syncSaved(); });
 document.addEventListener('astro:page-load', onPage);
+
+// 한 번 연 도구는 인터넷이 끊겨도 쓸 수 있게 한다.
+if (import.meta.env.PROD && 'serviceWorker' in navigator && !isEmbedded())
+  window.addEventListener('load', () => void navigator.serviceWorker.register(url('/sw.js')).catch(() => {}));

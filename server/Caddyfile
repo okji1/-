@@ -5,10 +5,16 @@
 	header {
 		X-Content-Type-Options nosniff
 		Referrer-Policy strict-origin-when-cross-origin
-		X-Frame-Options SAMEORIGIN
 		Permissions-Policy "camera=(), microphone=(), geolocation=()"
 		-Server
 	}
+	# 퍼가기 화면만 다른 사이트에 넣을 수 있다. 본문, 파일, 암호를 다루는 도구는 제외한다.
+	@unframed not {
+		query embed=1
+		not path /text/* /image/* /qr/* /dev/json/* /dev/url/* /dev/base64/* /random/pick/* /random/teams/* /random/shuffle/*
+	}
+	header @unframed X-Frame-Options SAMEORIGIN
+
 	# 이름에 해시가 든 파일은 오래, 나머지는 매번 새 버전인지 확인한다.
 	@hashed {
 		path /_astro/*

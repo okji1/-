@@ -50,4 +50,9 @@ export const released: readonly string[] = [
   'money-simple',
   'money-compound',
   'money-loan',
+  'pay-weekly-allowance',
+  'pay-net-salary',
+  'pay-severance',
+  'pay-annual-leave',
+  'pay-overtime',
 ];

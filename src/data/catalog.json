@@ -901,5 +901,107 @@
       "money-compound"
     ],
     "phase": 3
+  },
+  {
+    "id": "pay-weekly-allowance",
+    "path": "/pay/weekly-allowance/",
+    "category": "pay",
+    "name": "주휴수당 계산기",
+    "aliases": [
+      "알바",
+      "주휴",
+      "주급",
+      "시급",
+      "최저임금"
+    ],
+    "contract": "시급과 주 소정근로시간 → 주휴수당, 주급, 월 환산액",
+    "example": "10,320원 주 40시간=82,560원",
+    "edge": "15시간 미만은 0원",
+    "related": [
+      "time-weekly",
+      "pay-overtime"
+    ],
+    "phase": 4
+  },
+  {
+    "id": "pay-net-salary",
+    "path": "/pay/net-salary/",
+    "category": "pay",
+    "name": "연봉 실수령액 계산기",
+    "aliases": [
+      "월급",
+      "세후",
+      "4대보험",
+      "소득세",
+      "급여"
+    ],
+    "contract": "연봉 또는 월급 → 4대보험과 소득세를 뺀 월 실수령액",
+    "example": "월 300만원 비과세 20만원",
+    "edge": "비과세가 월급보다 크면 거부",
+    "related": [
+      "pay-weekly-allowance",
+      "pay-severance"
+    ],
+    "phase": 4
+  },
+  {
+    "id": "pay-severance",
+    "path": "/pay/severance/",
+    "category": "pay",
+    "name": "퇴직금 계산기",
+    "aliases": [
+      "퇴사",
+      "평균임금",
+      "퇴직"
+    ],
+    "contract": "입사일, 마지막 근무일, 3개월 임금 → 평균임금과 퇴직금",
+    "example": "1080일 근무",
+    "edge": "1년 미만은 대상 아님",
+    "related": [
+      "pay-annual-leave",
+      "pay-net-salary"
+    ],
+    "phase": 4
+  },
+  {
+    "id": "pay-annual-leave",
+    "path": "/pay/annual-leave/",
+    "category": "pay",
+    "name": "연차 계산기",
+    "aliases": [
+      "휴가",
+      "연차휴가",
+      "월차",
+      "입사일"
+    ],
+    "contract": "입사일과 기준일 → 발생한 연차와 다음 발생일",
+    "example": "입사 1년=15일",
+    "edge": "최대 25일",
+    "related": [
+      "pay-severance",
+      "time-weekdays"
+    ],
+    "phase": 4
+  },
+  {
+    "id": "pay-overtime",
+    "path": "/pay/overtime/",
+    "category": "pay",
+    "name": "연장·야간·휴일수당 계산기",
+    "aliases": [
+      "야근",
+      "특근",
+      "가산수당",
+      "통상시급",
+      "초과근무"
+    ],
+    "contract": "통상시급과 시간 → 가산수당",
+    "example": "10,000원 연장 2시간=30,000원",
+    "edge": "휴일 8시간 초과는 2배",
+    "related": [
+      "time-weekly",
+      "pay-weekly-allowance"
+    ],
+    "phase": 4
   }
 ]

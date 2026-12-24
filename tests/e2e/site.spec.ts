@@ -1,10 +1,12 @@
+import { readdirSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import catalog from '../../src/data/catalog.json' with { type: 'json' };
 import { released } from '../../src/data/manifest';
 
 const tools = catalog.filter((t) => released.includes(t.id));
 const categories = [...new Set(tools.map((t) => t.category))];
-const paths = ['/', '/tools/', '/favorites/', '/about/', '/privacy/', '/terms/', ...categories.map((c) => `/${c}/`), ...tools.map((t) => t.path)];
+const guides = readdirSync('src/content/guides').map((file) => `/guide/${file.replace('.md', '')}/`);
+const paths = ['/', '/tools/', '/favorites/', '/guide/', ...guides, '/about/', '/privacy/', '/terms/', ...categories.map((c) => `/${c}/`), ...tools.map((t) => t.path)];
 const base = (process.env.BASE_PATH || '/').replace(/\/$/, '');
 const indexable = process.env.PUBLIC_INDEXABLE === 'true';
 
@@ -33,7 +35,10 @@ test('모든 페이지의 제목·설명·canonical·H1·내부 링크가 올바
     }
     for (const [, href] of html.matchAll(/<a [^>]*href="([^"]+)"/g)) if (href!.startsWith('/')) links.add(href!);
   }
-  for (const link of links) expect((await request.get(link)).status(), link).toBe(200);
+  const queue = [...links];
+  await Promise.all(Array.from({ length: 6 }, async () => {
+    for (let link; (link = queue.pop()); ) expect((await request.get(link)).status(), link).toBe(200);
+  }));
 
   const map = await (await request.get(`${base}/sitemap.xml`)).text();
   const listed = [...map.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]!).pathname);

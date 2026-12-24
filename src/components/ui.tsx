@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { isEmbedded } from '../lib/embed';
 import { addRecent } from '../lib/storage';
 import { track } from '../lib/analytics';
 
@@ -15,6 +16,7 @@ export function useCompletion(id: string, complete: boolean): void {
   useEffect(() => {
     if (!complete || done.current) return;
     done.current = true;
+    if (isEmbedded()) return;
     addRecent(id);
     track('tool_complete', id);
   }, [id, complete]);

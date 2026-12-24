@@ -14,6 +14,21 @@ export function parseDate(text: string): number | null {
   return inRange(day) && formatDate(day) === m[0] ? day : null;
 }
 
+/** from부터 on까지 꽉 찬 개월 수. 해당 날짜가 없는 달은 다음 달 1일에 한 달이 찬다. */
+export function fullMonths(from: number, on: number): number {
+  const [y1, m1, d1] = formatDate(from).split('-').map(Number) as [number, number, number];
+  const [y2, m2, d2] = formatDate(on).split('-').map(Number) as [number, number, number];
+  return (y2 - y1) * 12 + (m2 - m1) - (d2 < d1 ? 1 : 0);
+}
+
+/** from에서 꽉 찬 n개월이 되는 날. fullMonths와 짝이 맞는다. */
+export function afterMonths(from: number, n: number): number {
+  const [y, m, d] = formatDate(from).split('-').map(Number) as [number, number, number];
+  const first = Date.UTC(y, m - 1 + n, 1) / MS;
+  const last = Date.UTC(y, m + n, 0) / MS;
+  return Math.min(first + d - 1, last + 1);
+}
+
 export const formatDate = (day: number) => new Date(day * MS).toISOString().slice(0, 10);
 /** 0=일요일 … 6=토요일 */
 export const weekday = (day: number) => (((day + 4) % 7) + 7) % 7;

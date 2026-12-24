@@ -50,6 +50,11 @@ const examples: Record<string, (string | RegExp)[]> = {
   'money-simple': ['30,000원', '1,230,000원'],
   'money-compound': ['20,100원', '1,020,100원'],
   'money-loan': ['100,000원', '1,200,000원'],
+  'pay-weekly-allowance': ['82,560원', '495,360원', '2,156,880원'],
+  'pay-net-salary': ['2,665,440원', '133,000원', '334,560원'],
+  'pay-severance': ['1,080일', '88,641원', '92일'],
+  'pay-annual-leave': ['16일', '2027년 3월 2일'],
+  'pay-overtime': ['52,500원', '7,500원'],
 };
 const outputs: Record<string, string> = {
   'text-spaces': 'a b\n\n오늘 할 일',
