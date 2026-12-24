@@ -1,0 +1,15 @@
+---
+import type { Tool } from '../data/tools';
+import { url } from '../lib/site';
+import StarButton from './StarButton.astro';
+interface Props { tool: Tool; from?: string; hidden?: boolean }
+const { tool, from, hidden } = Astro.props;
+---
+<li class="card" data-card={tool.id} hidden={hidden}>
+  <a href={url(tool.path)} data-related={from}>
+    <span class="badge" aria-hidden="true">{tool.badge}</span>
+    <strong>{tool.name}</strong>
+    <span class="purpose">{tool.purpose}</span>
+  </a>
+  <StarButton id={tool.id} name={tool.name} />
+</li>

@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+import { tools } from '../data/tools';
+import { config, siteName, url } from '../lib/site';
+---
+<Base title={`서비스 소개 – ${siteName}`} description="인슈위브가 어떤 도구를 만들고, 입력한 값을 어떻게 다루며, 누가 운영하는지 소개합니다." path="/about/">
+  <article class="guide page">
+    <h1>서비스 소개</h1>
+    <p>인슈위브는 퇴근길 휴대폰에서 이번 주 근무시간을 확인하고, 밀린 강의 시간을 한 번에 더하고, 사진과 글을 빠르게 다듬을 때 쓰는 생활 도구 모음입니다. 지금 {tools.length}개 도구를 로그인 없이 쓸 수 있어요.</p>
+    <h2>계산하는 방식</h2>
+    <p>모든 계산과 파일 처리는 지금 쓰는 기기의 브라우저에서 끝납니다. 입력한 값, 결과, 파일, 암호를 서버로 보내지 않고 저장하지도 않아요. 도구마다 계산식과 예시, 확인한 날짜를 함께 적어 두었습니다.</p>
+    <h2>운영자와 문의</h2>
+    {config.operator ? <p>운영자: {config.operator}</p> : <p>운영자 정보는 정식 공개 전에 이 자리에 안내합니다.</p>}
+    {config.email ? <p>문의: <a href={`mailto:${config.email}`}>{config.email}</a></p> : <p>문의 주소를 준비하고 있어요.</p>}
+    <p><a href={url('/privacy/')}>개인정보처리방침</a>과 <a href={url('/terms/')}>이용약관</a>도 확인해 주세요.</p>
+  </article>
+</Base>

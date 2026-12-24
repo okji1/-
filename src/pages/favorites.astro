@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import ToolCard from '../components/ToolCard.astro';
+import { tools } from '../data/tools';
+import { siteName, url } from '../lib/site';
+---
+<Base title={`즐겨찾기 – ${siteName}`} description="별표로 모아 둔 도구를 이 기기에서 바로 다시 여는 즐겨찾기 화면입니다." path="/favorites/" noindex>
+  <div class="page-head"><h1>즐겨찾기</h1><p>이 브라우저에만 저장돼요. 별표를 다시 누르면 빠집니다.</p></div>
+  <div class="empty" data-favorite-empty><p>별표를 누르면 여기에 모여요</p><a class="btn primary" href={url('/tools/')}>전체 도구 보기</a></div>
+  <ul class="cards" data-favorite-list>{tools.map((tool) => <ToolCard tool={tool} hidden />)}</ul>
+</Base>

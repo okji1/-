@@ -1,0 +1,438 @@
+[
+  {
+    "id": "T01",
+    "tool": "time-difference",
+    "input": {
+      "start": "09:00",
+      "end": "18:00",
+      "nextDay": false
+    },
+    "expected": {
+      "minutes": 540
+    }
+  },
+  {
+    "id": "T02",
+    "tool": "time-difference",
+    "input": {
+      "start": "22:00",
+      "end": "06:00",
+      "nextDay": true
+    },
+    "expected": {
+      "minutes": 480
+    }
+  },
+  {
+    "id": "T03",
+    "tool": "time-difference",
+    "input": {
+      "start": "22:00",
+      "end": "06:00",
+      "nextDay": false
+    },
+    "expected": {
+      "error": "ORDER"
+    }
+  },
+  {
+    "id": "T04",
+    "tool": "time-difference",
+    "input": {
+      "start": "00:00",
+      "end": "00:00",
+      "nextDay": false
+    },
+    "expected": {
+      "minutes": 0
+    }
+  },
+  {
+    "id": "T05",
+    "tool": "time-difference",
+    "input": {
+      "start": "00:00",
+      "end": "00:00",
+      "nextDay": true
+    },
+    "expected": {
+      "minutes": 1440
+    }
+  },
+  {
+    "id": "T06",
+    "tool": "time-difference",
+    "input": {
+      "start": "23:59",
+      "end": "00:00",
+      "nextDay": true
+    },
+    "expected": {
+      "minutes": 1
+    }
+  },
+  {
+    "id": "T07",
+    "tool": "time-difference",
+    "input": {
+      "start": "24:00",
+      "end": "05:00",
+      "nextDay": false
+    },
+    "expected": {
+      "error": "FORMAT"
+    }
+  },
+  {
+    "id": "T08",
+    "tool": "time-difference",
+    "input": {
+      "start": "09:00",
+      "end": "10:00",
+      "nextDay": true
+    },
+    "expected": {
+      "error": "OVER_DAY"
+    }
+  },
+  {
+    "id": "T09",
+    "tool": "time-difference",
+    "input": {
+      "start": "",
+      "end": "10:00",
+      "nextDay": false
+    },
+    "expected": {
+      "error": "INCOMPLETE"
+    }
+  },
+  {
+    "id": "T10",
+    "tool": "time-sum",
+    "input": {
+      "text": "1:45\n2:30"
+    },
+    "expected": {
+      "minutes": 255
+    }
+  },
+  {
+    "id": "T11",
+    "tool": "time-sum",
+    "input": {
+      "text": " 0:05 \r\n\n24:55"
+    },
+    "expected": {
+      "minutes": 1500
+    }
+  },
+  {
+    "id": "T12",
+    "tool": "time-sum",
+    "input": {
+      "text": "0:00"
+    },
+    "expected": {
+      "minutes": 0
+    }
+  },
+  {
+    "id": "T13",
+    "tool": "time-sum",
+    "input": {
+      "text": "1:60"
+    },
+    "expected": {
+      "error": "FORMAT"
+    }
+  },
+  {
+    "id": "T14",
+    "tool": "time-sum",
+    "input": {
+      "text": "1:05\n2:5"
+    },
+    "expected": {
+      "error": "FORMAT"
+    }
+  },
+  {
+    "id": "T15",
+    "tool": "time-sum",
+    "input": {
+      "text": "1.5"
+    },
+    "expected": {
+      "error": "FORMAT"
+    }
+  },
+  {
+    "id": "T16",
+    "tool": "time-sum",
+    "input": {
+      "text": ""
+    },
+    "expected": {
+      "error": "EMPTY"
+    }
+  },
+  {
+    "id": "T17",
+    "tool": "time-sum",
+    "input": {
+      "text": "999:59"
+    },
+    "expected": {
+      "minutes": 59999
+    }
+  },
+  {
+    "id": "T18",
+    "tool": "time-sum",
+    "input": {
+      "text": "1000:00"
+    },
+    "expected": {
+      "error": "FORMAT"
+    }
+  },
+  {
+    "id": "T19",
+    "tool": "time-sum",
+    "input": {
+      "text": "0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n0:01\n"
+    },
+    "expected": {
+      "error": "LIMIT"
+    }
+  },
+  {
+    "id": "T20",
+    "tool": "time-weekly",
+    "input": {
+      "days": {}
+    },
+    "expected": {
+      "error": "EMPTY"
+    }
+  },
+  {
+    "id": "T21",
+    "tool": "time-weekly",
+    "input": {
+      "days": {
+        "mon": {
+          "start": "22:00",
+          "end": "06:00",
+          "nextDay": true,
+          "breakMinutes": 30
+        }
+      }
+    },
+    "expected": {
+      "minutes": 450
+    }
+  },
+  {
+    "id": "T22",
+    "tool": "time-weekly",
+    "input": {
+      "days": {
+        "mon": {
+          "start": "09:00",
+          "end": "18:00",
+          "nextDay": false,
+          "breakMinutes": 60
+        },
+        "tue": {
+          "start": "22:00",
+          "end": "06:00",
+          "nextDay": true,
+          "breakMinutes": 30
+        }
+      }
+    },
+    "expected": {
+      "minutes": 930
+    }
+  },
+  {
+    "id": "T23",
+    "tool": "time-weekly",
+    "input": {
+      "days": {
+        "mon": {
+          "start": "09:00",
+          "end": "18:00",
+          "nextDay": false,
+          "breakMinutes": 60
+        },
+        "tue": {
+          "start": "09:00",
+          "end": "",
+          "nextDay": false,
+          "breakMinutes": 0
+        }
+      }
+    },
+    "expected": {
+      "error": "INCOMPLETE"
+    }
+  },
+  {
+    "id": "T24",
+    "tool": "time-weekly",
+    "input": {
+      "days": {
+        "mon": {
+          "start": "09:00",
+          "end": "10:00",
+          "nextDay": false,
+          "breakMinutes": 61
+        }
+      }
+    },
+    "expected": {
+      "error": "BREAK"
+    }
+  },
+  {
+    "id": "T25",
+    "tool": "time-weekly",
+    "input": {
+      "days": {
+        "mon": {
+          "start": "09:00",
+          "end": "10:00",
+          "nextDay": false,
+          "breakMinutes": 60
+        }
+      }
+    },
+    "expected": {
+      "minutes": 0
+    }
+  },
+  {
+    "id": "T26",
+    "tool": "time-weekly",
+    "input": {
+      "days": {
+        "mon": {
+          "start": "22:00",
+          "end": "06:00",
+          "nextDay": true,
+          "breakMinutes": 30
+        },
+        "tue": {
+          "start": "05:00",
+          "end": "09:00",
+          "nextDay": false,
+          "breakMinutes": 0
+        }
+      }
+    },
+    "expected": {
+      "error": "OVERLAP"
+    }
+  },
+  {
+    "id": "T27",
+    "tool": "time-weekly",
+    "input": {
+      "days": {
+        "mon": {
+          "start": "22:00",
+          "end": "06:00",
+          "nextDay": true,
+          "breakMinutes": 30
+        },
+        "tue": {
+          "start": "06:00",
+          "end": "07:00",
+          "nextDay": false,
+          "breakMinutes": 0
+        }
+      }
+    },
+    "expected": {
+      "minutes": 510
+    }
+  },
+  {
+    "id": "T28",
+    "tool": "time-weekly",
+    "input": {
+      "days": {
+        "sun": {
+          "start": "22:00",
+          "end": "06:00",
+          "nextDay": true,
+          "breakMinutes": 30
+        }
+      }
+    },
+    "expected": {
+      "minutes": 450
+    }
+  },
+  {
+    "id": "T29",
+    "tool": "time-weekly",
+    "input": {
+      "days": {
+        "mon": {
+          "start": "09:00",
+          "end": "10:00",
+          "nextDay": false,
+          "breakMinutes": -1
+        }
+      }
+    },
+    "expected": {
+      "error": "BREAK"
+    }
+  },
+  {
+    "id": "T30",
+    "tool": "time-weekly",
+    "input": {
+      "days": {
+        "mon": {
+          "start": "09:00",
+          "end": "18:00",
+          "nextDay": false,
+          "breakMinutes": 60
+        },
+        "tue": {
+          "start": "09:00",
+          "end": "18:00",
+          "nextDay": false,
+          "breakMinutes": 60
+        },
+        "wed": {
+          "start": "09:00",
+          "end": "18:00",
+          "nextDay": false,
+          "breakMinutes": 60
+        },
+        "thu": {
+          "start": "09:00",
+          "end": "18:00",
+          "nextDay": false,
+          "breakMinutes": 60
+        },
+        "fri": {
+          "start": "09:00",
+          "end": "18:00",
+          "nextDay": false,
+          "breakMinutes": 60
+        }
+      }
+    },
+    "expected": {
+      "minutes": 2400
+    }
+  }
+]

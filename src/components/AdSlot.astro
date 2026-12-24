@@ -1,0 +1,13 @@
+---
+// 광고가 꺼져 있거나 민감한 도구면 자리 자체를 만들지 않는다.
+import { config, isSensitive } from '../lib/site';
+interface Props { tool: string; position: 'after-related' | 'after-faq' }
+const { tool, position } = Astro.props;
+const show = config.ads.enabled && !isSensitive(tool) && config.ads.position === position;
+---
+{show && (
+  <aside class="ad" data-ad aria-label="광고">
+    <span>광고</span>
+    <ins class="adsbygoogle" data-ad-client={config.ads.client} data-ad-slot={config.ads.slot} data-ad-format="auto" data-full-width-responsive="true"></ins>
+  </aside>
+)}

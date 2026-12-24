@@ -1,0 +1,22 @@
+import { defineConfig, devices } from '@playwright/test';
+
+const base = process.env.BASE_PATH || '/';
+const port = Number(process.env.PORT || 4331);
+
+// 미리 만든 dist/를 그대로 띄워 검사한다. 먼저 npm run build를 실행한다.
+export default defineConfig({
+  testDir: './tests/e2e',
+  fullyParallel: true,
+  workers: process.env.CI ? 2 : 4,
+  retries: process.env.CI ? 1 : 0,
+  timeout: 30_000,
+  expect: { timeout: 7_000 },
+  reporter: [['list'], ['html', { open: 'never' }]],
+  use: { baseURL: `http://localhost:${port}${base}`, locale: 'ko-KR', timezoneId: 'Asia/Seoul', trace: 'retain-on-failure' },
+  webServer: { command: `npx astro preview --port ${port}`, url: `http://localhost:${port}${base}`, reuseExistingServer: !process.env.CI },
+  projects: [
+    { name: 'chrome', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 }, permissions: ['clipboard-read', 'clipboard-write'] } },
+    { name: 'android', use: { ...devices['Pixel 7'], viewport: { width: 360, height: 800 }, permissions: ['clipboard-read', 'clipboard-write'] } },
+    { name: 'iphone', use: { ...devices['iPhone 14'], viewport: { width: 390, height: 844 } } },
+  ],
+});

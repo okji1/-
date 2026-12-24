@@ -1,0 +1,905 @@
+[
+  {
+    "id": "time-difference",
+    "path": "/time/difference/",
+    "category": "time",
+    "name": "시간 차이 계산기",
+    "aliases": [
+      "시차",
+      "경과시간",
+      "몇시간"
+    ],
+    "contract": "시작·종료 HH:mm, 다음 날 체크 → 경과 시간·총분",
+    "example": "22:00→익일 06:00=480분",
+    "edge": "같은 날 역순은 익일 선택 안내",
+    "related": [
+      "time-weekly",
+      "time-sum"
+    ],
+    "phase": 1
+  },
+  {
+    "id": "time-sum",
+    "path": "/time/sum/",
+    "category": "time",
+    "name": "시간 합산 계산기",
+    "aliases": [
+      "시간 더하기",
+      "근무시간 합계"
+    ],
+    "contract": "여러 줄 H:MM → 합계·소수 시간",
+    "example": "1:45와 2:30=4:15",
+    "edge": "1:60 거부, 줄 번호 표시",
+    "related": [
+      "time-weekly",
+      "time-difference"
+    ],
+    "phase": 1
+  },
+  {
+    "id": "time-weekly",
+    "path": "/time/weekly/",
+    "category": "time",
+    "name": "주간 근무시간 계산기",
+    "aliases": [
+      "알바",
+      "출퇴근",
+      "휴게시간"
+    ],
+    "contract": "월~일 시작·종료·익일·휴게분 → 요일별 실근무와 주 합계",
+    "example": "22:00~익일 06:00 휴게30=450분",
+    "edge": "휴게가 근무보다 길면 합계 숨김",
+    "related": [
+      "time-shift",
+      "time-sum"
+    ],
+    "phase": 1
+  },
+  {
+    "id": "time-shift",
+    "path": "/time/shift/",
+    "category": "time",
+    "name": "퇴근시간 계산기",
+    "aliases": [
+      "언제 퇴근",
+      "출근시간"
+    ],
+    "contract": "출근 시각+목표 실근무분+휴게분 → 퇴근 시각·일차",
+    "example": "09:00+480+60=18:00",
+    "edge": "합계 1440분 초과 거부",
+    "related": [
+      "time-offset",
+      "time-weekly"
+    ],
+    "phase": 2
+  },
+  {
+    "id": "time-offset",
+    "path": "/time/offset/",
+    "category": "time",
+    "name": "시간 더하기 빼기",
+    "aliases": [
+      "몇시간 후",
+      "몇분 전"
+    ],
+    "contract": "기준 시각±기간 → 이동 일수와 시각",
+    "example": "00:10−20분=전날 23:50",
+    "edge": "음수 일차는 내림 나눗셈",
+    "related": [
+      "time-speed",
+      "time-shift"
+    ],
+    "phase": 2
+  },
+  {
+    "id": "time-speed",
+    "path": "/time/speed/",
+    "category": "time",
+    "name": "영상 배속 계산기",
+    "aliases": [
+      "인강",
+      "재생시간"
+    ],
+    "contract": "영상 H:MM:SS ÷ 배속 0.1~16 → 실제 시간·차이",
+    "example": "1:30:00 ÷ 1.5=1시간",
+    "edge": "초 반올림, 느리면 증가 표시",
+    "related": [
+      "time-decimal",
+      "time-offset"
+    ],
+    "phase": 2
+  },
+  {
+    "id": "time-decimal",
+    "path": "/time/decimal/",
+    "category": "time",
+    "name": "시간 소수 변환기",
+    "aliases": [
+      "시급",
+      "소수시간"
+    ],
+    "contract": "H:MM ↔ 십진 시간, → 분은 정수 반올림",
+    "example": "7:30=7.5시간",
+    "edge": "24시간 초과 허용",
+    "related": [
+      "time-days",
+      "time-speed"
+    ],
+    "phase": 2
+  },
+  {
+    "id": "time-days",
+    "path": "/time/days/",
+    "category": "time",
+    "name": "날짜 차이 계산기",
+    "aliases": [
+      "며칠",
+      "기간"
+    ],
+    "contract": "종료일−시작일, 양끝 포함 선택 시 +1 → 일수·주와 나머지",
+    "example": "2024-02-28~03-01=2일",
+    "edge": "역순은 날짜 교환 제공",
+    "related": [
+      "time-date-offset",
+      "time-decimal"
+    ],
+    "phase": 2
+  },
+  {
+    "id": "time-date-offset",
+    "path": "/time/date-offset/",
+    "category": "time",
+    "name": "날짜 더하기 빼기",
+    "aliases": [
+      "100일",
+      "기념일"
+    ],
+    "contract": "기준일±일수, 기념일 모드는 N−1일 더함 → 날짜·요일",
+    "example": "2024-01-01의 100일째=04-09",
+    "edge": "기념일은 1 이상",
+    "related": [
+      "time-dday",
+      "time-days"
+    ],
+    "phase": 2
+  },
+  {
+    "id": "time-dday",
+    "path": "/time/dday/",
+    "category": "time",
+    "name": "디데이 계산기",
+    "aliases": [
+      "D-day",
+      "수능"
+    ],
+    "contract": "목표일 최대 10개와 오늘 차이 → 미래 D−N, 과거 D+N",
+    "example": "오늘은 D-Day",
+    "edge": "자정 및 탭 복귀 시 갱신",
+    "related": [
+      "time-age",
+      "time-date-offset"
+    ],
+    "phase": 2
+  },
+  {
+    "id": "time-age",
+    "path": "/time/age/",
+    "category": "time",
+    "name": "만 나이 계산기",
+    "aliases": [
+      "나이",
+      "생년월일"
+    ],
+    "contract": "생일·기준일 → 연도 차에서 생일 전 1 차감",
+    "example": "2000-12-01→2025-11-30=24세",
+    "edge": "미래 생일 거부, 윤일은 평년 3월 1일 증가",
+    "related": [
+      "time-weekdays",
+      "time-dday"
+    ],
+    "phase": 2
+  },
+  {
+    "id": "time-weekdays",
+    "path": "/time/weekdays/",
+    "category": "time",
+    "name": "평일 수 계산기",
+    "aliases": [
+      "주말 제외",
+      "평일"
+    ],
+    "contract": "두 날짜 양끝 포함 월~금 수, 사용자 제외일 차감",
+    "example": "2025-01-03~06=2일",
+    "edge": "공휴일 자동 제외 없음, 중복·주말 차감 금지",
+    "related": [
+      "time-difference",
+      "time-age"
+    ],
+    "phase": 2
+  },
+  {
+    "id": "math-percent",
+    "path": "/math/percent/",
+    "category": "math",
+    "name": "퍼센트 계산기",
+    "aliases": [
+      "비율",
+      "증감률"
+    ],
+    "contract": "기준 A와 값 B → B/A×100 또는 (B−A)/A×100, 별도 A의 p%",
+    "example": "80→100 증가율 25%",
+    "edge": "비율·증감 기준 A>0",
+    "related": [
+      "math-discount",
+      "math-fuel"
+    ],
+    "phase": 2
+  },
+  {
+    "id": "math-discount",
+    "path": "/math/discount/",
+    "category": "math",
+    "name": "할인 계산기",
+    "aliases": [
+      "세일",
+      "쿠폰"
+    ],
+    "contract": "가격×(1−할인율/100)−쿠폰 → 결제액·절약액",
+    "example": "10000원 20% 쿠폰500=7500원",
+    "edge": "0원 하한, 할인율 0~100",
+    "related": [
+      "math-split",
+      "math-percent"
+    ],
+    "phase": 2
+  },
+  {
+    "id": "math-split",
+    "path": "/math/split/",
+    "category": "math",
+    "name": "더치페이 계산기",
+    "aliases": [
+      "N빵",
+      "정산"
+    ],
+    "contract": "총 원÷인원 몫, 나머지 명에게 1원 추가",
+    "example": "10000원 3명=3334·3333·3333",
+    "edge": "인원 1~10000 정수",
+    "related": [
+      "math-area",
+      "math-discount"
+    ],
+    "phase": 2
+  },
+  {
+    "id": "math-area",
+    "path": "/math/area/",
+    "category": "math",
+    "name": "평수 계산기",
+    "aliases": [
+      "제곱미터",
+      "평형"
+    ],
+    "contract": "㎡×0.3025 ↔ 평",
+    "example": "100㎡=30.25평",
+    "edge": "음수 거부",
+    "related": [
+      "math-unit-price",
+      "math-split"
+    ],
+    "phase": 2
+  },
+  {
+    "id": "math-unit-price",
+    "path": "/math/unit-price/",
+    "category": "math",
+    "name": "단위 가격 비교",
+    "aliases": [
+      "가성비",
+      "100g"
+    ],
+    "contract": "두 가격과 양 → 각 100g 또는 100mL당 가격, 싼 쪽",
+    "example": "500g 3000원=600원/100g",
+    "edge": "질량과 부피 혼합 불가, 양>0",
+    "related": [
+      "math-average",
+      "math-area"
+    ],
+    "phase": 2
+  },
+  {
+    "id": "math-average",
+    "path": "/math/average/",
+    "category": "math",
+    "name": "평균 계산기",
+    "aliases": [
+      "산술평균",
+      "중앙값"
+    ],
+    "contract": "숫자 목록 → 합·산술평균·정렬 중앙값",
+    "example": "1 3 8=평균4 중앙값3",
+    "edge": "짝수 중앙 두 값 평균",
+    "related": [
+      "math-ratio",
+      "math-unit-price"
+    ],
+    "phase": 2
+  },
+  {
+    "id": "math-ratio",
+    "path": "/math/ratio/",
+    "category": "math",
+    "name": "비례식 계산기",
+    "aliases": [
+      "비율식",
+      "비례"
+    ],
+    "contract": "A:B=C:X → X=B×C/A",
+    "example": "2:3=8:12",
+    "edge": "A=0 거부",
+    "related": [
+      "math-fuel",
+      "math-average"
+    ],
+    "phase": 2
+  },
+  {
+    "id": "math-fuel",
+    "path": "/math/fuel/",
+    "category": "math",
+    "name": "연비 계산기",
+    "aliases": [
+      "기름값",
+      "유류비"
+    ],
+    "contract": "거리km÷사용L, 사용L×원/L → 연비·비용",
+    "example": "400km 20L 1700원/L=20km/L·34000원",
+    "edge": "사용량>0",
+    "related": [
+      "math-percent",
+      "math-ratio"
+    ],
+    "phase": 2
+  },
+  {
+    "id": "text-count",
+    "path": "/text/count/",
+    "category": "text",
+    "name": "글자수 세기",
+    "aliases": [
+      "바이트",
+      "자소서"
+    ],
+    "contract": "원문 → 공백 포함·제외 글자, UTF-8 바이트, 줄",
+    "example": "가 A=3자·제외2·5바이트",
+    "edge": "빈 글 0줄, 개행 LF 통일",
+    "related": [
+      "text-spaces",
+      "text-case"
+    ],
+    "phase": 2
+  },
+  {
+    "id": "text-spaces",
+    "path": "/text/spaces/",
+    "category": "text",
+    "name": "공백 정리",
+    "aliases": [
+      "빈칸",
+      "띄어쓰기"
+    ],
+    "contract": "행 양끝 제거 후 연속 공백·탭을 한 칸으로",
+    "example": "a   b → a b",
+    "edge": "빈 줄 보존",
+    "related": [
+      "text-unique",
+      "text-count"
+    ],
+    "phase": 2
+  },
+  {
+    "id": "text-unique",
+    "path": "/text/unique/",
+    "category": "text",
+    "name": "중복 줄 제거",
+    "aliases": [
+      "중복제거",
+      "목록"
+    ],
+    "contract": "정확히 같은 줄 첫 등장만 유지 → 결과·제거 수",
+    "example": "a,b,a 세 줄 → a,b",
+    "edge": "대소문자 구분",
+    "related": [
+      "text-sort",
+      "text-spaces"
+    ],
+    "phase": 2
+  },
+  {
+    "id": "text-sort",
+    "path": "/text/sort/",
+    "category": "text",
+    "name": "텍스트 정렬",
+    "aliases": [
+      "가나다순",
+      "숫자순"
+    ],
+    "contract": "행별 ko-KR numeric 정렬, 오름·내림 선택",
+    "example": "a10 다음 a2 입력 → a2,a10",
+    "edge": "동률 원순서 보존",
+    "related": [
+      "text-replace",
+      "text-unique"
+    ],
+    "phase": 2
+  },
+  {
+    "id": "text-replace",
+    "path": "/text/replace/",
+    "category": "text",
+    "name": "문자열 바꾸기",
+    "aliases": [
+      "치환",
+      "찾기"
+    ],
+    "contract": "찾을 문자 그대로 모두 치환 → 결과·횟수",
+    "example": "aaa에서 aa를 b로 → ba",
+    "edge": "빈 검색어 거부, 정규식 해석 금지",
+    "related": [
+      "text-lines",
+      "text-sort"
+    ],
+    "phase": 2
+  },
+  {
+    "id": "text-lines",
+    "path": "/text/lines/",
+    "category": "text",
+    "name": "줄바꿈 변환기",
+    "aliases": [
+      "쉼표",
+      "목록 변환"
+    ],
+    "contract": "개행 ↔ 사용자 구분자 일괄 치환",
+    "example": "a와 b 두 줄 → a,b",
+    "edge": "빈 구분자 거부",
+    "related": [
+      "text-diff",
+      "text-replace"
+    ],
+    "phase": 2
+  },
+  {
+    "id": "text-diff",
+    "path": "/text/diff/",
+    "category": "text",
+    "name": "텍스트 비교",
+    "aliases": [
+      "문서 차이",
+      "diff"
+    ],
+    "contract": "두 문서 행 단위 최단 편집 비교 → 추가·삭제 행",
+    "example": "a에서 b로 변경=−1/+1",
+    "edge": "각 1000줄 제한, HTML은 텍스트로 표시",
+    "related": [
+      "text-case",
+      "text-lines"
+    ],
+    "phase": 2
+  },
+  {
+    "id": "text-case",
+    "path": "/text/case/",
+    "category": "text",
+    "name": "영문 대소문자 변환",
+    "aliases": [
+      "uppercase",
+      "lowercase"
+    ],
+    "contract": "ASCII 영문 대문자·소문자 변환",
+    "example": "Ab한→AB한",
+    "edge": "비영문 보존",
+    "related": [
+      "text-count",
+      "text-diff"
+    ],
+    "phase": 2
+  },
+  {
+    "id": "image-compress",
+    "path": "/image/compress/",
+    "category": "image",
+    "name": "이미지 용량 줄이기",
+    "aliases": [
+      "사진 압축",
+      "JPG"
+    ],
+    "contract": "품질 1~100 → JPEG 및 전후 크기",
+    "example": "80 선택 → 품질 0.8",
+    "edge": "커지면 원본 권장",
+    "related": [
+      "image-resize",
+      "image-metadata"
+    ],
+    "phase": 3
+  },
+  {
+    "id": "image-resize",
+    "path": "/image/resize/",
+    "category": "image",
+    "name": "이미지 크기 변경",
+    "aliases": [
+      "리사이즈",
+      "픽셀"
+    ],
+    "contract": "한 변 지정, 비율 고정 → PNG",
+    "example": "800×600 폭400 → 400×300",
+    "edge": "반대 변 최소 1px",
+    "related": [
+      "image-convert",
+      "image-compress"
+    ],
+    "phase": 3
+  },
+  {
+    "id": "image-convert",
+    "path": "/image/convert/",
+    "category": "image",
+    "name": "이미지 형식 변환",
+    "aliases": [
+      "webp",
+      "jpg",
+      "png"
+    ],
+    "contract": "포맷 선택 → 실제 MIME 검사 후 저장",
+    "example": "PNG→JPEG 흰 배경",
+    "edge": "미지원 포맷 오류",
+    "related": [
+      "image-crop",
+      "image-resize"
+    ],
+    "phase": 3
+  },
+  {
+    "id": "image-crop",
+    "path": "/image/crop/",
+    "category": "image",
+    "name": "사진 자르기",
+    "aliases": [
+      "크롭",
+      "정사각형"
+    ],
+    "contract": "좌상단 x,y와 폭·높이 → 선택 영역 PNG",
+    "example": "0,0,50,50 → 50×50",
+    "edge": "범위 밖 거부",
+    "related": [
+      "image-rotate",
+      "image-convert"
+    ],
+    "phase": 3
+  },
+  {
+    "id": "image-rotate",
+    "path": "/image/rotate/",
+    "category": "image",
+    "name": "사진 회전·반전",
+    "aliases": [
+      "좌우반전",
+      "90도"
+    ],
+    "contract": "시계방향 90도 단위 회전 후 좌우 반전 옵션 → PNG",
+    "example": "640×480 90도 → 480×640",
+    "edge": "회전 4회 원상복구",
+    "related": [
+      "image-metadata",
+      "image-crop"
+    ],
+    "phase": 3
+  },
+  {
+    "id": "image-metadata",
+    "path": "/image/metadata/",
+    "category": "image",
+    "name": "사진 위치정보 지우기",
+    "aliases": [
+      "EXIF",
+      "GPS"
+    ],
+    "contract": "방향 보정 후 픽셀만 PNG 재인코딩",
+    "example": "GPS 포함 JPEG → GPS 없는 PNG",
+    "edge": "출력 메타데이터 검사 실패 시 저장 차단",
+    "related": [
+      "image-compress",
+      "image-rotate"
+    ],
+    "phase": 3
+  },
+  {
+    "id": "dev-json",
+    "path": "/dev/json/",
+    "category": "dev",
+    "name": "JSON 정리기",
+    "aliases": [
+      "포맷",
+      "검증"
+    ],
+    "contract": "엄격 JSON 검사 후 들여쓰기 2칸·압축",
+    "example": "[1, 2] 압축 → [1,2]",
+    "edge": "큰 정수 원문 보존, 잘못된 입력 위치 표시",
+    "related": [
+      "dev-url",
+      "dev-color"
+    ],
+    "phase": 3
+  },
+  {
+    "id": "dev-url",
+    "path": "/dev/url/",
+    "category": "dev",
+    "name": "URL 인코딩",
+    "aliases": [
+      "디코딩",
+      "URI"
+    ],
+    "contract": "encodeURIComponent 또는 역함수",
+    "example": "공백 → %20",
+    "edge": "잘못된 % 거부",
+    "related": [
+      "dev-base64",
+      "dev-json"
+    ],
+    "phase": 3
+  },
+  {
+    "id": "dev-base64",
+    "path": "/dev/base64/",
+    "category": "dev",
+    "name": "Base64 변환기",
+    "aliases": [
+      "인코딩",
+      "디코딩"
+    ],
+    "contract": "UTF-8 문자열 ↔ 표준 패딩 Base64",
+    "example": "abc → YWJj",
+    "edge": "비정상 패딩·UTF-8 오류",
+    "related": [
+      "dev-unix",
+      "dev-url"
+    ],
+    "phase": 3
+  },
+  {
+    "id": "dev-unix",
+    "path": "/dev/unix/",
+    "category": "dev",
+    "name": "유닉스 시간 변환",
+    "aliases": [
+      "timestamp",
+      "epoch"
+    ],
+    "contract": "초·밀리초 명시 ↔ UTC ISO 시각, KST 병기",
+    "example": "0초 → 1970-01-01 09:00 KST",
+    "edge": "시간대 없는 문자열 거부",
+    "related": [
+      "dev-base",
+      "dev-base64"
+    ],
+    "phase": 3
+  },
+  {
+    "id": "dev-base",
+    "path": "/dev/base/",
+    "category": "dev",
+    "name": "진법 변환기",
+    "aliases": [
+      "이진수",
+      "16진수"
+    ],
+    "contract": "부호 있는 정수 2·8·10·16진수 상호 변환",
+    "example": "FF → 255",
+    "edge": "BigInt, 진법 밖 문자 거부",
+    "related": [
+      "dev-color",
+      "dev-unix"
+    ],
+    "phase": 3
+  },
+  {
+    "id": "dev-color",
+    "path": "/dev/color/",
+    "category": "dev",
+    "name": "색상 코드 변환",
+    "aliases": [
+      "HEX",
+      "RGB"
+    ],
+    "contract": "6자리 HEX ↔ RGB 정수 세 개, 색 견본",
+    "example": "#FF0000 → 255,0,0",
+    "edge": "0~255 검사",
+    "related": [
+      "dev-json",
+      "dev-base"
+    ],
+    "phase": 3
+  },
+  {
+    "id": "random-pick",
+    "path": "/random/pick/",
+    "category": "random",
+    "name": "랜덤 추첨기",
+    "aliases": [
+      "뽑기",
+      "당첨자"
+    ],
+    "contract": "줄별 명단에서 중복 없이 N명 추첨",
+    "example": "A,B 중 2명 → 둘 다",
+    "edge": "앞뒤 공백 제거 후 동명 오류",
+    "related": [
+      "random-teams",
+      "random-shuffle"
+    ],
+    "phase": 3
+  },
+  {
+    "id": "random-teams",
+    "path": "/random/teams/",
+    "category": "random",
+    "name": "랜덤 팀 나누기",
+    "aliases": [
+      "조편성",
+      "팀짜기"
+    ],
+    "contract": "명단 섞고 순환 배정 → 팀별 명단",
+    "example": "7명 3팀=3·2·2",
+    "edge": "팀 수 2~참여자 수",
+    "related": [
+      "random-number",
+      "random-pick"
+    ],
+    "phase": 3
+  },
+  {
+    "id": "random-number",
+    "path": "/random/number/",
+    "category": "random",
+    "name": "난수 생성기",
+    "aliases": [
+      "랜덤 숫자",
+      "번호"
+    ],
+    "contract": "양끝 포함 정수 범위에서 N개 비복원 추출",
+    "example": "1~3 세 개 → 집합 1,2,3",
+    "edge": "범위 폭 최대 100000, N≤폭",
+    "related": [
+      "random-shuffle",
+      "random-teams"
+    ],
+    "phase": 3
+  },
+  {
+    "id": "random-shuffle",
+    "path": "/random/shuffle/",
+    "category": "random",
+    "name": "순서 섞기",
+    "aliases": [
+      "발표 순서",
+      "무작위"
+    ],
+    "contract": "명단 전체 균등 순열",
+    "example": "A,B,C → 각 1회",
+    "edge": "최소 2명",
+    "related": [
+      "random-pick",
+      "random-number"
+    ],
+    "phase": 3
+  },
+  {
+    "id": "qr-link",
+    "path": "/qr/link/",
+    "category": "qr",
+    "name": "링크 QR 만들기",
+    "aliases": [
+      "URL",
+      "큐알코드"
+    ],
+    "contract": "절대 HTTP(S) URL → QR PNG",
+    "example": "https://example.org/ 스캔 일치",
+    "edge": "사용자정보 포함 URL 거부",
+    "related": [
+      "qr-wifi",
+      "qr-memo"
+    ],
+    "phase": 3
+  },
+  {
+    "id": "qr-wifi",
+    "path": "/qr/wifi/",
+    "category": "qr",
+    "name": "와이파이 QR 만들기",
+    "aliases": [
+      "무선랜",
+      "와이파이 공유"
+    ],
+    "contract": "SSID·WPA 암호·숨김 여부 → WIFI QR PNG",
+    "example": "SSID A, 암호 12345678 → 스캔 값 일치",
+    "edge": "특수문자 이스케이프, 암호 가리기",
+    "related": [
+      "qr-memo",
+      "qr-link"
+    ],
+    "phase": 3
+  },
+  {
+    "id": "qr-memo",
+    "path": "/qr/memo/",
+    "category": "qr",
+    "name": "텍스트 QR 만들기",
+    "aliases": [
+      "메모 QR",
+      "문자"
+    ],
+    "contract": "UTF-8 원문 → QR PNG",
+    "example": "안녕 → 스캔 결과 안녕",
+    "edge": "공백뿐이면 거부",
+    "related": [
+      "qr-link",
+      "qr-wifi"
+    ],
+    "phase": 3
+  },
+  {
+    "id": "money-simple",
+    "path": "/money/simple/",
+    "category": "money",
+    "name": "단리 이자 계산기",
+    "aliases": [
+      "예금",
+      "세전 이자"
+    ],
+    "contract": "원금×연이율/100×개월/12 → 세전 이자·합계",
+    "example": "120만원 5% 6개월=3만원",
+    "edge": "음수 금리 거부",
+    "related": [
+      "money-compound",
+      "money-loan"
+    ],
+    "phase": 3
+  },
+  {
+    "id": "money-compound",
+    "path": "/money/compound/",
+    "category": "money",
+    "name": "복리 계산기",
+    "aliases": [
+      "월복리",
+      "재투자"
+    ],
+    "contract": "원금×(1+명목연율/1200)^개월 → 세전 잔액과 이자",
+    "example": "100만원 12% 2개월=1020100원",
+    "edge": "매월 재투자, 추가납입 없음",
+    "related": [
+      "money-loan",
+      "money-simple"
+    ],
+    "phase": 3
+  },
+  {
+    "id": "money-loan",
+    "path": "/money/loan/",
+    "category": "money",
+    "name": "대출 상환 계산기",
+    "aliases": [
+      "원리금균등",
+      "월 납입"
+    ],
+    "contract": "원금 P, 월금리 r, n개월 → P×r/(1−(1+r)^−n), 상환표",
+    "example": "120만원 0% 12개월=월10만원",
+    "edge": "0%는 P/n, 마지막 회차 잔액 정산",
+    "related": [
+      "money-simple",
+      "money-compound"
+    ],
+    "phase": 3
+  }
+]

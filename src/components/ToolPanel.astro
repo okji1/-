@@ -1,0 +1,11 @@
+---
+// 도구마다 한 줄씩 연결한다. 페이지에는 해당 도구의 코드만 실린다.
+import TimeDifference from '../tools/time-difference/Panel';
+import TimeSum from '../tools/time-sum/Panel';
+import TimeWeekly from '../tools/time-weekly/Panel';
+interface Props { id: string }
+const { id } = Astro.props;
+---
+{id === 'time-difference' && <TimeDifference client:load />}
+{id === 'time-sum' && <TimeSum client:load />}
+{id === 'time-weekly' && <TimeWeekly client:load />}

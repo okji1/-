@@ -1,0 +1,13 @@
+---
+// 광고나 측정을 켠 배포에서만 렌더링한다. 고르기 전에는 외부 스크립트를 부르지 않는다.
+import { config, url } from '../lib/site';
+---
+<section class="consent" data-consent hidden aria-label="광고와 측정 동의">
+  <p>계산은 동의와 상관없이 모두 쓸 수 있어요. 입력한 값은 어느 경우에도 보내지 않습니다. <a href={url('/privacy/')}>자세히</a></p>
+  {config.analytics && <label class="check"><input type="checkbox" name="analytics" /> 이용 측정 (도구 이름과 완료 여부만)</label>}
+  {config.ads.enabled && <label class="check"><input type="checkbox" name="ads" /> Google 광고 (쿠키 사용)</label>}
+  <div class="actions">
+    <button type="button" class="btn" data-consent-reject>모두 거부</button>
+    <button type="button" class="btn primary" data-consent-save>선택대로 저장</button>
+  </div>
+</section>

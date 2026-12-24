@@ -1,0 +1,108 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '../styles/global.css';
+import Consent from '../components/Consent.astro';
+import Search from '../components/Search';
+import { searchItems } from '../data/tools';
+import { config, isSensitive, siteName, thirdParty, url } from '../lib/site';
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  noindex?: boolean;
+  jsonLd?: object[];
+  tool?: string;
+  /** 첫 화면처럼 본문에 검색창이 있는 경우 */
+  ownSearch?: boolean;
+}
+const { title, description, path, noindex = false, jsonLd = [], tool, ownSearch = false } = Astro.props;
+const canonical = new URL(url(path), Astro.site).href;
+const image = new URL(url('/og.png'), Astro.site).href;
+const hidden = noindex || !config.indexable;
+
+// 외부 스크립트를 켠 배포에서 민감한 도구는 항상 새 문서로 열어, 앞 페이지의 스크립트가 남지 않게 한다.
+const sensitive = !!tool && isSensitive(tool);
+const router = !(thirdParty && sensitive);
+// 외부 스크립트가 없는 페이지는 브라우저가 외부 통신 자체를 막도록 한다.
+const csp = import.meta.env.PROD && (!thirdParty || sensitive)
+  ? "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"
+  : null;
+---
+<!doctype html>
+<html lang="ko" data-theme="light" transition:animate="none">
+  <head>
+    <meta charset="utf-8" />
+    {csp && <meta http-equiv="Content-Security-Policy" content={csp} />}
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {hidden && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={siteName} />
+    <meta property="og:locale" content="ko_KR" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href={url('/favicon.svg')} type="image/svg+xml" />
+    <meta name="theme-color" content="#174bc7" />
+    <script is:inline>
+      // 첫 그리기 전에 테마를 정해 깜박임을 막는다.
+      (function () {
+        var theme = 'system';
+        try { theme = localStorage.getItem('iw:v1:theme') || theme; } catch (e) {}
+        var dark = theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      })();
+    </script>
+    {router && <ClientRouter fallback="swap" />}
+    {jsonLd.map((data) => <script is:inline type="application/ld+json" set:html={JSON.stringify(data).replace(/</g, '\\u003c')} />)}
+  </head>
+  <body data-tool={tool}>
+    <a class="skip" href="#main">본문으로 건너뛰기</a>
+    <header class="top">
+      <nav aria-label="주요 메뉴">
+        <a class="brand" href={url('/')}>
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path class="under" d="M5 23c8 0 14-14 22-14" /><path class="over" d="M5 9c8 0 14 14 22 14" /></svg>
+          {siteName}
+        </a>
+        <a class="nav-link" href={url('/tools/')} data-open-search><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m16.5 16.5 4 4" /></svg><span>검색</span></a>
+        <a class="nav-link" href={url('/tools/')}>전체 도구</a>
+        <a class="nav-link" href={url('/favorites/')}>즐겨찾기</a>
+        <button type="button" class="nav-link theme" data-theme-toggle aria-label="화면 테마 바꾸기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" /><path class="half" d="M12 4a8 8 0 0 1 0 16z" /></svg></button>
+      </nav>
+    </header>
+    <main id="main" tabindex="-1"><slot /></main>
+    <footer>
+      <div>
+        <a class="brand small" href={url('/')}>{siteName}</a>
+        <a href={url('/tools/')}>전체 도구</a>
+        <a href={url('/about/')}>서비스 소개</a>
+        <a href={url('/privacy/')}>개인정보처리방침</a>
+        <a href={url('/terms/')}>이용약관</a>
+      </div>
+    </footer>
+    {!ownSearch && (
+      <dialog id="search-dialog" aria-label="도구 검색">
+        <Search client:idle items={searchItems} onDialog />
+        <button type="button" class="btn wide" data-close-search>닫기</button>
+      </dialog>
+    )}
+    <div id="toast" role="status"></div>
+    {thirdParty && !sensitive && <Consent />}
+    <script>
+      import '../scripts/shell';
+    </script>
+    {!router && (
+      <script>
+        // 라우터가 없는 문서에서는 페이지 준비 이벤트를 직접 알린다.
+        document.dispatchEvent(new Event('astro:page-load'));
+      </script>
+    )}
+  </body>
+</html>

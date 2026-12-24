@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+import ToolCard from '../components/ToolCard.astro';
+import { activeCategories, tools } from '../data/tools';
+import { siteName, url } from '../lib/site';
+---
+<Base title={`전체 도구 ${tools.length}개 – ${siteName}`} description={`인슈위브의 계산기와 온라인 도구 ${tools.length}개를 한눈에 보세요. ${activeCategories.map((c) => c.name).join(', ')} 도구를 로그인 없이 바로 쓸 수 있어요.`} path="/tools/">
+  <nav class="trail" aria-label="현재 위치"><a href={url('/')}>홈</a><span aria-hidden="true">/</span><span aria-current="page">전체 도구</span></nav>
+  <div class="page-head"><h1>전체 도구</h1><p>지금 쓸 수 있는 도구 {tools.length}개예요. 별표를 누르면 즐겨찾기에 모여요.</p></div>
+  {activeCategories.map((c) => (
+    <section>
+      <div class="section-head"><h2><a href={url(c.path)}>{c.name}</a></h2></div>
+      <p class="section-intro">{c.intro}</p>
+      <ul class="cards">{c.tools.map((tool) => <ToolCard tool={tool} />)}</ul>
+    </section>
+  ))}
+</Base>

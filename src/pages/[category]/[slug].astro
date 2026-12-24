@@ -1,0 +1,12 @@
+---
+import Tool from '../../layouts/Tool.astro';
+import { tools } from '../../data/tools';
+
+export const getStaticPaths = () =>
+  tools.map((tool) => {
+    const [, category, slug] = tool.path.split('/');
+    return { params: { category, slug }, props: { tool } };
+  });
+const { tool } = Astro.props;
+---
+<Tool tool={tool} />

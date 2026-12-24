@@ -1,0 +1,67 @@
+---
+import Base from './Base.astro';
+import AdSlot from '../components/AdSlot.astro';
+import StarButton from '../components/StarButton.astro';
+import ToolCard from '../components/ToolCard.astro';
+import ToolPanel from '../components/ToolPanel.astro';
+import { activeCategories, relatedTo, renderDoc, type Tool } from '../data/tools';
+import { siteName, url } from '../lib/site';
+
+interface Props { tool: Tool }
+const { tool } = Astro.props;
+const category = activeCategories.find((c) => c.id === tool.category)!;
+const { Content } = await renderDoc(tool);
+const related = relatedTo(tool);
+const absolute = (path: string) => new URL(url(path), Astro.site).href;
+const reviewed = tool.reviewed.toISOString().slice(0, 10);
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: siteName, item: absolute('/') },
+      { '@type': 'ListItem', position: 2, name: category.name, item: absolute(category.path) },
+      { '@type': 'ListItem', position: 3, name: tool.name, item: absolute(tool.path) },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: tool.name,
+    description: tool.description,
+    url: absolute(tool.path),
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Any',
+    browserRequirements: 'JavaScript가 필요합니다',
+    inLanguage: 'ko',
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' },
+  },
+];
+---
+<Base title={`${tool.seoTitle} – ${siteName}`} description={tool.description} path={tool.path} jsonLd={jsonLd} tool={tool.id}>
+  <nav class="trail" aria-label="현재 위치">
+    <a href={url('/')}>홈</a><span aria-hidden="true">/</span><a href={url(category.path)}>{category.name}</a><span aria-hidden="true">/</span><span aria-current="page">{tool.name}</span>
+  </nav>
+  <div class="tool-head">
+    <h1>{tool.name}</h1>
+    <StarButton id={tool.id} name={tool.name} />
+    <button type="button" class="link" data-share={tool.name}>공유</button>
+    <p>{tool.purpose}</p>
+  </div>
+  <noscript><p class="notice">계산하려면 브라우저 설정에서 JavaScript를 켜 주세요. 아래 공식과 예시는 그대로 볼 수 있어요.</p></noscript>
+  <ToolPanel id={tool.id} />
+  <section class="related" aria-labelledby="related-title">
+    <h2 id="related-title">함께 쓰는 도구</h2>
+    <ul class="cards two">{related.map((item) => <ToolCard tool={item} from={tool.id} />)}</ul>
+  </section>
+  <AdSlot tool={tool.id} position="after-related" />
+  <article class="guide">
+    <Content />
+    <h2>자주 묻는 질문</h2>
+    {tool.faq.map(({ q, a }) => <details><summary>{q}</summary><p>{a}</p></details>)}
+    <p class="reviewed">내용 확인일 <time datetime={reviewed}>{reviewed}</time></p>
+  </article>
+  <AdSlot tool={tool.id} position="after-faq" />
+</Base>
