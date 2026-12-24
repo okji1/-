@@ -1,4 +1,4 @@
-name: 검사
+name: 검사와 배포
 
 on:
   push:
@@ -47,3 +47,47 @@ jobs:
         with:
           name: report-${{ matrix.project }}
           path: playwright-report/
+
+  # main의 검사가 모두 통과하면 운영 서버로 배포한다. 필요한 비밀 값은 DEPLOY_SSH_KEY 하나다.
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: [check, browser]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency: { group: production, cancel-in-progress: false }
+    steps:
+      - id: key
+        env: { DEPLOY_SSH_KEY: '${{ secrets.DEPLOY_SSH_KEY }}' }
+        run: |
+          if [ -z "$DEPLOY_SSH_KEY" ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::DEPLOY_SSH_KEY가 없어 배포를 건너뜁니다. Settings > Secrets and variables > Actions에 등록하세요."
+            exit 0
+          fi
+          umask 077
+          printf '%s\n' "$DEPLOY_SSH_KEY" | tr -d '\r' > "$RUNNER_TEMP/deploy.key"
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+      - if: steps.key.outputs.ready == 'true'
+        uses: actions/checkout@v7
+      - if: steps.key.outputs.ready == 'true'
+        uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - if: steps.key.outputs.ready == 'true'
+        run: npm ci
+      - if: steps.key.outputs.ready == 'true'
+        run: node scripts/deploy.mjs --checked
+        env:
+          DEPLOY_TARGET: opc@insuweave.co.kr
+          DEPLOY_KEY: ${{ runner.temp }}/deploy.key
+          SITE_URL: https://insuweave.co.kr
+          PUBLIC_INDEXABLE: 'true'
+          PUBLIC_OPERATOR_NAME: ${{ vars.PUBLIC_OPERATOR_NAME }}
+          PUBLIC_CONTACT_EMAIL: ${{ vars.PUBLIC_CONTACT_EMAIL }}
+          PUBLIC_ADS_ENABLED: ${{ vars.PUBLIC_ADS_ENABLED || 'false' }}
+          PUBLIC_ADSENSE_CLIENT: ${{ vars.PUBLIC_ADSENSE_CLIENT }}
+          PUBLIC_ADSENSE_SLOT: ${{ vars.PUBLIC_ADSENSE_SLOT }}
+          PUBLIC_ADS_POSITION: ${{ vars.PUBLIC_ADS_POSITION || 'after-related' }}
+          ADS_TXT: ${{ vars.ADS_TXT }}
+          PUBLIC_ANALYTICS_ENDPOINT: ${{ vars.PUBLIC_ANALYTICS_ENDPOINT }}
+      - if: always()
+        run: rm -f "$RUNNER_TEMP/deploy.key"

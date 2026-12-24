@@ -25,17 +25,22 @@ npm run dev        # http://localhost:4321
 
 운영 주소는 https://insuweave.co.kr 이고, 서버의 Caddy가 정적 파일을 그대로 내보냅니다. DB나 앱 서버는 없습니다.
 
-1. `.env.deploy.example`을 `.env.deploy`로 복사해 접속 정보와 설정을 채웁니다. 이 파일은 저장소에 올라가지 않습니다.
-2. `npm run deploy`를 실행합니다. 검사, 빌드, 업로드, 전환, 응답 확인을 차례로 합니다.
-3. 문제가 있으면 `npm run rollback`으로 바로 전 버전으로 되돌립니다.
+`main`에 푸시하면 GitHub Actions가 타입 검사, 단위 테스트, 브라우저 테스트를 돌리고 모두 통과하면 서버에 배포합니다. 저장소 **Settings > Secrets and variables > Actions**에 배포 전용 키를 `DEPLOY_SSH_KEY`로 등록해야 합니다. 이 키로는 서버에서 `receive.sh`만 실행할 수 있습니다.
 
-서버에는 최근 5개 버전이 `insuweave/site/releases/`에 남고 `current` 링크가 현재 버전을 가리킵니다. `server/`의 두 파일은 서버 `~/insuweave/`에 있는 Caddy 설정과 같은 내용입니다. 설정을 바꾸면 서버에 복사한 뒤 `sudo docker compose up -d --force-recreate`를 실행합니다.
+직접 배포하거나 되돌릴 때는 `.env.deploy.example`을 `.env.deploy`로 복사해 채운 뒤 실행합니다.
 
-`main`에 올리면 GitHub Actions가 검사만 합니다.
+| 명령 | 하는 일 |
+| --- | --- |
+| `npm run deploy` | 검사, 빌드, 올리기, 전환, 확인 |
+| `npm run rollback` | 바로 전 버전으로 되돌리기 |
+
+되돌린 뒤 `main`에 다시 푸시하면 새 버전이 배포되니, 문제를 고치거나 해당 커밋을 되돌린 다음 푸시하세요.
+
+서버에는 최근 3개 버전만 `~/insuweave/site/releases/`에 남고 `current` 링크가 현재 버전을 가리킵니다. 지금 운영 중인 버전은 `/version.txt`에서 볼 수 있습니다. `server/`의 `Caddyfile`, `compose.yaml`, `receive.sh`는 서버 `~/insuweave/`의 파일과 같은 내용이며, 바꾸면 서버에 직접 복사해야 합니다.
 
 ### 설정
 
-`.env.deploy`에 넣습니다. 전체 목록은 `.env.example`에 있습니다.
+자동 배포는 같은 화면의 **Variables**, 직접 배포는 `.env.deploy`에서 값을 읽습니다. 두 곳의 값을 같게 맞춰 주세요. 전체 목록은 `.env.example`에 있습니다.
 
 | 이름 | 설명 |
 | --- | --- |
